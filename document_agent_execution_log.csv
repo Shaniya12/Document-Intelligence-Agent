@@ -1,0 +1,592 @@
+﻿execution_id,run_id,test_mode,task_id,tool_name,task_input,task_output,error_message,attempt,status,duration_ms,event_timestamp
+ddcjhmkjkkkllllll,,,,,,,,,,,
+7,run_mx4djodt,off,0,document_reader,"{""file_name"":""synthetic_test_A_complete.txt"",""file_type"":""txt"",""mime_type"":""text/plain""}","{""name"":""synthetic_test_A_complete.txt"",""type"":""txt"",""mime_type"":""text/plain"",""file_extension"":""txt"",""file_size"":null,""pages"":null,""extraction_method"":""utf8_decode"",""char_count"":1853,""word_count_estimate"":293,""line_count"":29,""synthetic"":true}",,1,COMPLETED,1,2026-12-01T07:27:24.999Z
+7,run_mx4djodt,off,0,ai_planner,"{""goal"":""Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report."",""mode"":""standard"",""document"":""synthetic_test_A_complete.txt""}","[{""id"":1,""task"":""Extract raw text and metadata from the document file."",""tool"":""document_reader"",""depends_on"":[],""reason"":""Required initial step to load the complete text contents of synthetic_test_A_complete.txt for downstream processing."",""planned_by"":""ai_planner""},{""id"":2,""task"":""Calculate text statistics, identify headings and sections, extract key metrics, entities, and keywords."",""tool"":""text_analyzer"",""depends_on"":[1],""reason"":""Analyzes the text structure, key quantitative metrics (processing time, budget spend, uptime), and important headings."",""planned_by"":""ai_planner""},{""id"":3,""task"":""Validate text extraction completeness, check for missing sections or placeholders, and confirm analysis consistency."",""tool"":""document_validator"",""depends_on"":[2],""reason"":""Ensures the analysis accurately reflects the document content and identifies missing elements or unfulfilled targets prior to report creation."",""planned_by"":""ai_planner""},{""id"":4,""task"":""Generate the final summary and structured report in JSON and Markdown format."",""tool"":""report_generator"",""depends_on"":[3],""reason"":""Compiles all statistics, identified risks, recommendations, and validation results into the required deliverable format."",""planned_by"":""ai_planner""}]",,1,COMPLETED,0,2026-12-01T07:27:30.124Z
+7,run_mx4djodt,off,2,text_analyzer,"{""source"":""document_reader.text"",""char_count"":1853,""mode"":""standard""}","{""statistics"":{""word_count"":293,""character_count"":1853,""character_count_no_spaces"":1552,""sentence_count"":36,""paragraph_count"":10,""line_count"":29,""unique_terms"":115,""avg_words_per_sentence"":8.1,""estimated_reading_time_min"":1.5},""keywords"":[{""term"":""project"",""count"":5,""density_pct"":1.71},{""term"":""atlas"",""count"":4,""density_pct"":1.37},{""term"":""fictional"",""count"":4,""density_pct"":1.37},{""term"":""minutes"",""count"":4,""density_pct"":1.37},{""term"":""processing"",""count"":4,""density_pct"":1.37},{""term"":""programme"",""count"":4,""density_pct"":1.37},{""term"":""time"",""count"":4,""density_pct"":1.37},{""term"":""operations"",""count"":3,""density_pct"":1.02},{""term"":""review"",""count"":3,""density_pct"":1.02},{""term"":""robot"",""count"":3,""density_pct"":1.02},{""term"":""target"",""count"":3,""density_pct"":1.02},{""term"":""uptime"",""count"":3,""density_pct"":1.02}],""repeated_terms"":[{""term"":""project"",""count"":5},{""term"":""atlas"",""count"":4},{""term"":""fictional"",""count"":4},{""term"":""minutes"",""count"":4},{""term"":""processing"",""count"":4},{""term"":""programme"",""count"":4},{""term"":""time"",""count"":4},{""term"":""operations"",""count"":3},{""term"":""review"",""count"":3},{""term"":""robot"",""count"":3},{""term"":""target"",""count"":3},{""term"":""uptime"",""count"":3},{""term"":""warehouse"",""count"":3}],""repeated_phrases"":[{""phrase"":""project atlas"",""count"":4},{""phrase"":""processing time"",""count"":4},{""phrase"":""robot uptime"",""count"":3},{""phrase"":""maintenance vendor"",""count"":2}],""headings"":[{""line"":5,""text"":""Executive Summary"",""kind"":""short_title_line""},{""line"":8,""text"":""Introduction"",""kind"":""short_title_line""},{""line"":11,""text"":""Methodology"",""kind"":""short_title_line""},{""line"":14,""text"":""Results"",""kind"":""short_title_line""},{""line"":17,""text"":""Risks"",""kind"":""short_title_line""},{""line"":20,""text"":""Conclusion"",""kind"":""short_title_line""},{""line"":23,""text"":""Recommendations"",""kind"":""short_title_line""},{""line"":28,""text"":""Contact"",""kind"":""short_title_line""}],""sections"":[{""heading"":""Executive Summary"",""start_line"":5,""word_count"":46,""empty"":false},{""heading"":""Introduction"",""start_line"":8,""word_count"":40,""empty"":false},{""heading"":""Methodology"",""start_line"":11,""word_count"":41,""empty"":false},{""heading"":""Results"",""start_line"":14,""word_count"":32,""empty"":false},{""heading"":""Risks"",""start_line"":17,""word_count"":35,""empty"":false},{""heading"":""Conclusion"",""start_line"":20,""word_count"":27,""empty"":false},{""heading"":""Recommendations"",""start_line"":23,""word_count"":30,""empty"":false},{""heading"":""Contact"",""start_line"":28,""word_count"":12,""empty"":false}],""important_sentences"":[{""sentence"":""Project Atlas is a fictional warehouse automation programme used to test the Document Intelligence Agent."",""score"":4.39},{""sentence"":""In Q3 2026 the programme reduced average order processing time from 42 minutes to 29 minutes, a 31% improvement."",""score"":7.59},{""sentence"":""Average processing time fell to 29 minutes."",""score"":6.04},{""sentence"":""Robot uptime reached 96.5%, slightly below the 98% target."",""score"":5.85},{""sentence"":""Project Atlas met its processing time and accuracy goals for Q3 2026 and stayed within budget."",""score"":7.25}],""extracted_entities"":{""percentages"":[""31%"",""97.1%"",""99.2%"",""96.5%"",""98%"",""22%""],""monetary_values"":[""$1.24 million"",""$1.30 million""],""dates"":[""Q3 2026"",""1 March 2026"",""31 January 2027"",""Q2 2026"",""30 November 2026"",""Q1 2027"",""15 January 2027""],""emails"":[""jane.doe@example.com""],""urls"":[]},""placeholders"":[]}",,1,COMPLETED,5,2026-12-01T07:27:30.180Z
+7,run_mx4djodt,off,3,document_validator,"{""uses"":[""document_reader.text"",""document_reader.document"",""text_analyzer""]}","{""status"":""PASS"",""score"":""10/10"",""checks"":[{""name"":""content_sufficient"",""passed"":true,""severity"":""warning"",""detail"":""Document has 293 words (minimum 50).""},{""name"":""char_count_consistent"",""passed"":true,""severity"":""error"",""detail"":""Reader characters=1853, analyzer characters=1853.""},{""name"":""word_count_cross_check"",""passed"":true,""severity"":""warning"",""detail"":""Independent whitespace recount=291, analyzer=293 (0.7% difference, tolerance 5%).""},{""name"":""keywords_grounded"",""passed"":true,""severity"":""error"",""detail"":""All 12 keywords occur in the source text.""},{""name"":""important_sentences_grounded"",""passed"":true,""severity"":""error"",""detail"":""All 5 important sentences are verbatim from the source.""},{""name"":""structure_detected"",""passed"":true,""severity"":""warning"",""detail"":""8 headings detected.""},{""name"":""no_empty_sections"",""passed"":true,""severity"":""warning"",""detail"":""No empty sections.""},{""name"":""expected_sections_present"",""passed"":true,""severity"":""warning"",""detail"":""All 6 expected report sections found.""},{""name"":""no_placeholders"",""passed"":true,""severity"":""warning"",""detail"":""No placeholder text (TBD, TODO, [..]) found.""},{""name"":""ending_complete"",""passed"":true,""severity"":""warning"",""detail"":""Document ends with a complete sentence.""}],""warnings"":[],""found_sections"":[{""expected"":""Summary / Overview"",""matched_heading"":""executive summary""},{""expected"":""Introduction / Background"",""matched_heading"":""introduction""},{""expected"":""Methodology / Approach"",""matched_heading"":""methodology""},{""expected"":""Results / Findings"",""matched_heading"":""results""},{""expected"":""Conclusion"",""matched_heading"":""conclusion""},{""expected"":""Recommendations / Next steps"",""matched_heading"":""recommendations""}],""missing_sections"":[],""empty_sections"":[],""placeholders"":[],""possibly_truncated"":false}",,1,COMPLETED,1,2026-12-01T07:27:30.236Z
+7,run_mx4djodt,off,4,report_generator,"{""analysis_ok"":true,""summarizer"":""COMPLETED""}","{""final_status"":""COMPLETED"",""verified_items"":8,""excluded_items"":0}",,1,COMPLETED,0,2026-12-01T07:27:41.845Z
+7,run_mx4djodt,off,0,gemini_report_writer,"{""final_status"":""COMPLETED"",""report_keys"":24}","# Document Intelligence Report
+
+## 1. Original User Goal
+Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report.
+
+## 2. Document Name and Type
+- **Document Name:** synthetic_test_A_complete.txt
+- **Document Type:** txt
+
+## 3. Document Summary
+Project Atlas is a fictional warehouse automation project at the Northgate warehouse that published its Q3 2026 operations review. During Q3 2026, average order processing time dropped by 31% to 29 minutes, and picking accuracy increased to 99.2%, while total expenditure stayed within the $1.30 million budget. Robot uptime reached 96.5%, missing the 98% target due to conveyor sensor faults and single-vendor dependency. Key recommendations include replacing conveyor sensors before Q4 peak season and qualifying a second maintenance vendor by November 30, 2026.
+
+## 4. AI-Generated Task Plan (numbered list with tool names)
+1. Extract raw text and metadata from the document file. (Tool: document_reader)
+2. Calculate text statistics, identify headings and sections, extract key metrics, entities, and keywords. (Tool: text_analyzer)
+3. Validate text extraction completeness, check for missing sections or placeholders, and confirm analysis consistency. (Tool: document_validator)
+4. Generate the final summary and structured report in JSON and Markdown format. (Tool: report_generator)
+
+## 5. Tasks Completed (table: ID, task, tool, status, attempts, status history)
+| ID | Task | Tool | Status | Attempts | Status History |
+|---|---|---|---|---|---|
+| 1 | Extract raw text and metadata from the document file. | document_reader | COMPLETED | 1 | PENDING, COMPLETED |
+| 2 | Calculate text statistics, identify headings and sections, extract key metrics, entities, and keywords. | text_analyzer | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+| 3 | Validate text extraction completeness, check for missing sections or placeholders, and confirm analysis consistency. | document_validator | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+| 4 | Generate the final summary and structured report in JSON and Markdown format. | report_generator | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+
+## 6. Tools Used
+- ai_planner
+- document_reader
+- text_analyzer
+- document_validator
+- report_generator
+- ai_summarizer
+
+## 7. Total Word Count
+293
+
+## 8. Character Count
+1853
+
+## 9. Important Keywords (with counts)
+- project: 5
+- atlas: 4
+- fictional: 4
+- minutes: 4
+- processing: 4
+- programme: 4
+- time: 4
+- operations: 3
+- review: 3
+- robot: 3
+- target: 3
+- uptime: 3
+
+## 10. Extracted Facts
+### Verified Key Information
+- **Order processing time improvement:** reduced average order processing time from 42 minutes to 29 minutes, a 31% improvement.
+- **Financial spend versus approved budget:** Total spend was $1.24 million against an approved budget of $1.30 million.
+- **Picking accuracy improvement:** Picking accuracy improved from 97.1% to 99.2%.
+- **Robot uptime relative to performance target:** Robot uptime reached 96.5%, slightly below the 98% target.
+- **Data sample size and filtering criteria:** A sample of 18,400 orders was analysed, and outliers above 240 minutes were excluded.
+- **Programme start and end schedule:** The programme started on 1 March 2026 and is planned to finish on 31 January 2027.
+- **Vendor risk factor:** A second risk is the dependency on a single maintenance vendor.
+- **Programme leadership and contact information:** Programme owner: Jane Doe (fictional), jane.doe@example.com.
+
+### Important Sentences
+- Project Atlas is a fictional warehouse automation programme used to test the Document Intelligence Agent.
+- In Q3 2026 the programme reduced average order processing time from 42 minutes to 29 minutes, a 31% improvement.
+- Average processing time fell to 29 minutes.
+- Robot uptime reached 96.5%, slightly below the 98% target.
+- Project Atlas met its processing time and accuracy goals for Q3 2026 and sta",,1,COMPLETED,0,2026-12-01T07:28:00.822Z
+8,run_mx4dl8pb,off,0,document_reader,"{""file_name"":""synthetic_test_B_incomplete.txt"",""file_type"":""txt"",""mime_type"":""text/plain""}","{""name"":""synthetic_test_B_incomplete.txt"",""type"":""txt"",""mime_type"":""text/plain"",""file_extension"":""txt"",""file_size"":null,""pages"":null,""extraction_method"":""utf8_decode"",""char_count"":617,""word_count_estimate"":91,""line_count"":15,""synthetic"":true}",,1,COMPLETED,1,2026-12-01T07:28:37.988Z
+8,run_mx4dl8pb,off,0,ai_planner,"{""goal"":""Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report."",""mode"":""standard"",""document"":""synthetic_test_B_incomplete.txt""}","[{""id"":1,""task"":""Extract raw text content and metadata from the document."",""tool"":""document_reader"",""depends_on"":[],""reason"":""Establishes the base document content and structural baseline required for all downstream analysis tools."",""planned_by"":""ai_planner""},{""id"":2,""task"":""Perform deterministic text analysis including word counts, heading extraction, key entities, and placeholder identification."",""tool"":""text_analyzer"",""depends_on"":[1],""reason"":""Calculates statistical metrics and extracts structural elements (headings, vendor pricing details) to meet the user's extraction goal."",""planned_by"":""ai_planner""},{""id"":3,""task"":""Validate text completeness, checking for missing or empty sections, truncated sentences, and explicit placeholders."",""tool"":""document_validator"",""depends_on"":[2],""reason"":""Evaluates the document for missing information, specifically assessing flagged items like '[TO BE CONFIRMED]' and empty section headers."",""planned_by"":""ai_planner""},{""id"":4,""task"":""Generate the comprehensive JSON and Markdown summary report incorporating statistics, key findings, and validation issues."",""tool"":""report_generator"",""depends_on"":[3],""reason"":""Consolidates all extracted metrics, section breakdowns, missing information findings, and validated summaries into the final requested output."",""planned_by"":""ai_planner""}]",,1,COMPLETED,0,2026-12-01T07:28:44.247Z
+8,run_mx4dl8pb,off,2,text_analyzer,"{""source"":""document_reader.text"",""char_count"":617,""mode"":""standard""}","{""statistics"":{""word_count"":90,""character_count"":617,""character_count_no_spaces"":522,""sentence_count"":13,""paragraph_count"":6,""line_count"":15,""unique_terms"":52,""avg_words_per_sentence"":6.9,""estimated_reading_time_min"":0.5},""keywords"":[{""term"":""vendor"",""count"":4,""density_pct"":4.44},{""term"":""approval"",""count"":2,""density_pct"":2.22},{""term"":""borealis"",""count"":2,""density_pct"":2.22},{""term"":""evaluation"",""count"":2,""density_pct"":2.22},{""term"":""pricing"",""count"":2,""density_pct"":2.22},{""term"":""project"",""count"":2,""density_pct"":2.22},{""term"":""agent"",""count"":1,""density_pct"":1.11},{""term"":""assessment"",""count"":1,""density_pct"":1.11},{""term"":""budget"",""count"":1,""density_pct"":1.11},{""term"":""calls"",""count"":1,""density_pct"":1.11},{""term"":""committee"",""count"":1,""density_pct"":1.11},{""term"":""confirmed"",""count"":1,""density_pct"":1.11}],""repeated_terms"":[{""term"":""vendor"",""count"":4}],""repeated_phrases"":[{""phrase"":""project borealis"",""count"":2}],""headings"":[{""line"":5,""text"":""Overview"",""kind"":""short_title_line""},{""line"":8,""text"":""Findings"",""kind"":""short_title_line""},{""line"":14,""text"":""Approval"",""kind"":""short_title_line""}],""sections"":[{""heading"":""Overview"",""start_line"":5,""word_count"":23,""empty"":false},{""heading"":""Findings"",""start_line"":8,""word_count"":28,""empty"":false},{""heading"":""Approval"",""start_line"":14,""word_count"":21,""empty"":false}],""important_sentences"":[{""sentence"":""Project Borealis is a fictional evaluation of three logistics software vendors."",""score"":1.81},{""sentence"":""The evaluation team reviewed product demos and pricing sheets during October 2026."",""score"":2.65},{""sentence"":""Vendor A offered the lowest licence cost at $48,000 per year."",""score"":2.65},{""sentence"":""Vendor B scored highest on usability."",""score"":1.63},{""sentence"":""Final approval is expected from the steering committee once the security review and the reference calls with existing customers have been"",""score"":2.37}],""extracted_entities"":{""percentages"":[],""monetary_values"":[""$48,000 per year""],""dates"":[""October 2026""],""emails"":[],""urls"":[]},""placeholders"":[{""line"":9,""match"":""TBD"",""context"":""Vendor A offered the lowest licence cost at $48,000 per year. Vendor B scored highest on usability. Vendor C pricing: TBD.""},{""line"":10,""match"":""[TO BE CONFIRMED]"",""context"":""Budget owner: [TO BE CONFIRMED]""}]}",,1,COMPLETED,5,2026-12-01T07:28:44.294Z
+8,run_mx4dl8pb,off,3,document_validator,"{""uses"":[""document_reader.text"",""document_reader.document"",""text_analyzer""]}","{""status"":""PASS_WITH_WARNINGS"",""score"":""7/10"",""checks"":[{""name"":""content_sufficient"",""passed"":true,""severity"":""warning"",""detail"":""Document has 90 words (minimum 50).""},{""name"":""char_count_consistent"",""passed"":true,""severity"":""error"",""detail"":""Reader characters=617, analyzer characters=617.""},{""name"":""word_count_cross_check"",""passed"":true,""severity"":""warning"",""detail"":""Independent whitespace recount=89, analyzer=90 (1.1% difference, tolerance 5%).""},{""name"":""keywords_grounded"",""passed"":true,""severity"":""error"",""detail"":""All 12 keywords occur in the source text.""},{""name"":""important_sentences_grounded"",""passed"":true,""severity"":""error"",""detail"":""All 5 important sentences are verbatim from the source.""},{""name"":""structure_detected"",""passed"":true,""severity"":""warning"",""detail"":""3 headings detected.""},{""name"":""no_empty_sections"",""passed"":true,""severity"":""warning"",""detail"":""No empty sections.""},{""name"":""expected_sections_present"",""passed"":false,""severity"":""warning"",""detail"":""Expected report sections not found as headings (heuristic): Introduction / Background, Methodology / Approach, Conclusion, Recommendations / Next steps""},{""name"":""no_placeholders"",""passed"":false,""severity"":""warning"",""detail"":""2 placeholder(s) indicate incomplete information: \""TBD\"" (line 9), \""[TO BE CONFIRMED]\"" (line 10)""},{""name"":""ending_complete"",""passed"":false,""severity"":""warning"",""detail"":""Document may be truncated: the final line ends mid-sentence (\""...urity review and the reference calls with existing customers have been\"").""}],""warnings"":[""Expected report sections not found as headings (heuristic): Introduction / Background, Methodology / Approach, Conclusion, Recommendations / Next steps"",""2 placeholder(s) indicate incomplete information: \""TBD\"" (line 9), \""[TO BE CONFIRMED]\"" (line 10)"",""Document may be truncated: the final line ends mid-sentence (\""...urity review and the reference calls with existing customers have been\"").""],""found_sections"":[{""expected"":""Summary / Overview"",""matched_heading"":""overview""},{""expected"":""Results / Findings"",""matched_heading"":""findings""}],""missing_sections"":[""Introduction / Background"",""Methodology / Approach"",""Conclusion"",""Recommendations / Next steps""],""empty_sections"":[],""placeholders"":[{""line"":9,""match"":""TBD"",""context"":""Vendor A offered the lowest licence cost at $48,000 per year. Vendor B scored highest on usability. Vendor C pricing: TBD.""},{""line"":10,""match"":""[TO BE CONFIRMED]"",""context"":""Budget owner: [TO BE CONFIRMED]""}],""possibly_truncated"":true}",,1,COMPLETED,1,2026-12-01T07:28:44.335Z
+8,run_mx4dl8pb,off,4,report_generator,"{""analysis_ok"":true,""summarizer"":""COMPLETED""}","{""final_status"":""COMPLETED_WITH_WARNINGS"",""verified_items"":7,""excluded_items"":0}",,1,COMPLETED,0,2026-12-01T07:28:54.112Z
+8,run_mx4dl8pb,off,0,gemini_report_writer,"{""final_status"":""COMPLETED_WITH_WARNINGS"",""report_keys"":24}","# Document Intelligence Report
+
+## 1. Original User Goal
+Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report.
+
+## 2. Document Name and Type
+- **Document Name:** synthetic_test_B_incomplete.txt
+- **Document Type:** txt (text/plain)
+
+## 3. Document Summary
+Project Borealis is a fictional evaluation of three logistics software vendors conducted in October 2026 by reviewing product demos and pricing sheets. Vendor A provided the lowest annual licence cost at $48,000, while Vendor B achieved the highest usability score, and Vendor C's pricing remains unlisted. Key details such as the budget owner remain to be confirmed, and the Next Steps section is empty. Final approval from the steering committee is pending security reviews and customer reference calls, though the document text ends mid-sentence.
+
+## 4. AI-Generated Task Plan (numbered list with tool names)
+1. Extract raw text content and metadata from the document. (Tool: document_reader)
+2. Perform deterministic text analysis including word counts, heading extraction, key entities, and placeholder identification. (Tool: text_analyzer)
+3. Validate text completeness, checking for missing or empty sections, truncated sentences, and explicit placeholders. (Tool: document_validator)
+4. Generate the comprehensive JSON and Markdown summary report incorporating statistics, key findings, and validation issues. (Tool: report_generator)
+
+## 5. Tasks Completed (table: ID, task, tool, status, attempts, status history)
+| ID | Task | Tool | Status | Attempts | Status History |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Extract raw text content and metadata from the document. | document_reader | COMPLETED | 1 | PENDING, COMPLETED |
+| 2 | Perform deterministic text analysis including word counts, heading extraction, key entities, and placeholder identification. | text_analyzer | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+| 3 | Validate text completeness, checking for missing or empty sections, truncated sentences, and explicit placeholders. | document_validator | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+| 4 | Generate the comprehensive JSON and Markdown summary report incorporating statistics, key findings, and validation issues. | report_generator | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+
+## 6. Tools Used
+- ai_planner
+- document_reader
+- text_analyzer
+- document_validator
+- report_generator
+- ai_summarizer
+
+## 7. Total Word Count
+90
+
+## 8. Character Count
+617
+
+## 9. Important Keywords (with counts)
+- vendor: 4
+- approval: 2
+- borealis: 2
+- evaluation: 2
+- pricing: 2
+- project: 2
+- agent: 1
+- assessment: 1
+- budget: 1
+- calls: 1
+- committee: 1
+- confirmed: 1
+
+## 10. Extracted Facts
+### Verified Key Information
+- Project Borealis evaluates three logistics software vendors. (Evidence: ""evaluation of three logistics software vendors."")
+- Product demos and pricing sheets were reviewed in October 2026. (Evidence: ""reviewed product demos and pricing sheets during October 2026."")
+- Vendor A has the lowest annual licence cost at $48,000. (Evidence: ""Vendor A offered the lowest licence cost at $48,000 per year."")
+- Vendor B earned the highest score on usability. (Evidence: ""Vendor B scored highest on usability."")
+- Vendor C pricing is not yet determined. (Evidence: ""Vendor C pricing: TBD."")
+- The budget owner has not been confirmed. (Evidence: ""Budget owner: [TO BE CONFIRMED]"")
+- Final approval from the steering committee requires security review and customer reference calls. (Evidence: ""Final approval is expected from the steering committee"")
+
+### Key Sentences
+- Project Borealis is a fictional evaluation of three logistics software vendors.
+- The evaluation team reviewed product demos and pricing sheets during October 2026.
+- Vendor A offered the lowest licence cost at $48,000 per year.
+- Vendor B scored highest on usability.
+- Final approval is expected from the steering commi",,1,COMPLETED,0,2026-12-01T07:29:11.446Z
+9,run_mx4dmc4n,fail_once,0,document_reader,"{""file_name"":""synthetic_test_C_failure_recovery.txt"",""file_type"":""txt"",""mime_type"":""text/plain""}","{""name"":""synthetic_test_C_failure_recovery.txt"",""type"":""txt"",""mime_type"":""text/plain"",""file_extension"":""txt"",""file_size"":null,""pages"":null,""extraction_method"":""utf8_decode"",""char_count"":1853,""word_count_estimate"":293,""line_count"":29,""synthetic"":true}",,1,COMPLETED,1,2026-12-01T07:29:29.083Z
+9,run_mx4dmc4n,fail_once,0,ai_planner,"{""goal"":""Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report."",""mode"":""standard"",""document"":""synthetic_test_C_failure_recovery.txt""}","[{""id"":1,""task"":""Extract raw text and document metadata from the uploaded file."",""tool"":""document_reader"",""depends_on"":[],""reason"":""Initial document reading step executed to extract text content (1,853 characters, ~293 words) and metadata."",""planned_by"":""ai_planner""},{""id"":2,""task"":""Analyze document statistics, identify key sections, extract entities, keywords, and important figures."",""tool"":""text_analyzer"",""depends_on"":[1],""reason"":""Required to compute statistics, extract headings/sections (Executive Summary, Results, Risks, etc.), and extract key operational metrics."",""planned_by"":""ai_planner""},{""id"":3,""task"":""Validate analysis completeness, detect missing information or placeholders, and check extraction sufficiency."",""tool"":""document_validator"",""depends_on"":[2],""reason"":""Fulfills the goal of identifying missing information and validating statistical and structural consistency."",""planned_by"":""ai_planner""},{""id"":4,""task"":""Generate the final structured JSON and Markdown summary report."",""tool"":""report_generator"",""depends_on"":[3],""reason"":""Synthesizes analysis and validation findings into a clear, grounded final report."",""planned_by"":""ai_planner""}]",,1,COMPLETED,0,2026-12-01T07:29:35.224Z
+9,run_mx4dmc4n,fail_once,2,text_analyzer,"{""source"":""document_reader.text"",""char_count"":1853,""mode"":""standard""}",,INJECTED_TEST_FAILURE: text_analyzer raised a deliberate error on attempt 1 (test_mode=fail_once).,1,FAILED (retry scheduled),0,2026-12-01T07:29:35.266Z
+9,run_mx4dmc4n,fail_once,2,text_analyzer,"{""source"":""document_reader.text"",""char_count"":1853,""mode"":""standard""}","{""statistics"":{""word_count"":293,""character_count"":1853,""character_count_no_spaces"":1552,""sentence_count"":36,""paragraph_count"":10,""line_count"":29,""unique_terms"":115,""avg_words_per_sentence"":8.1,""estimated_reading_time_min"":1.5},""keywords"":[{""term"":""project"",""count"":5,""density_pct"":1.71},{""term"":""atlas"",""count"":4,""density_pct"":1.37},{""term"":""fictional"",""count"":4,""density_pct"":1.37},{""term"":""minutes"",""count"":4,""density_pct"":1.37},{""term"":""processing"",""count"":4,""density_pct"":1.37},{""term"":""programme"",""count"":4,""density_pct"":1.37},{""term"":""time"",""count"":4,""density_pct"":1.37},{""term"":""operations"",""count"":3,""density_pct"":1.02},{""term"":""review"",""count"":3,""density_pct"":1.02},{""term"":""robot"",""count"":3,""density_pct"":1.02},{""term"":""target"",""count"":3,""density_pct"":1.02},{""term"":""uptime"",""count"":3,""density_pct"":1.02}],""repeated_terms"":[{""term"":""project"",""count"":5},{""term"":""atlas"",""count"":4},{""term"":""fictional"",""count"":4},{""term"":""minutes"",""count"":4},{""term"":""processing"",""count"":4},{""term"":""programme"",""count"":4},{""term"":""time"",""count"":4},{""term"":""operations"",""count"":3},{""term"":""review"",""count"":3},{""term"":""robot"",""count"":3},{""term"":""target"",""count"":3},{""term"":""uptime"",""count"":3},{""term"":""warehouse"",""count"":3}],""repeated_phrases"":[{""phrase"":""project atlas"",""count"":4},{""phrase"":""processing time"",""count"":4},{""phrase"":""robot uptime"",""count"":3},{""phrase"":""maintenance vendor"",""count"":2}],""headings"":[{""line"":5,""text"":""Executive Summary"",""kind"":""short_title_line""},{""line"":8,""text"":""Introduction"",""kind"":""short_title_line""},{""line"":11,""text"":""Methodology"",""kind"":""short_title_line""},{""line"":14,""text"":""Results"",""kind"":""short_title_line""},{""line"":17,""text"":""Risks"",""kind"":""short_title_line""},{""line"":20,""text"":""Conclusion"",""kind"":""short_title_line""},{""line"":23,""text"":""Recommendations"",""kind"":""short_title_line""},{""line"":28,""text"":""Contact"",""kind"":""short_title_line""}],""sections"":[{""heading"":""Executive Summary"",""start_line"":5,""word_count"":46,""empty"":false},{""heading"":""Introduction"",""start_line"":8,""word_count"":40,""empty"":false},{""heading"":""Methodology"",""start_line"":11,""word_count"":41,""empty"":false},{""heading"":""Results"",""start_line"":14,""word_count"":32,""empty"":false},{""heading"":""Risks"",""start_line"":17,""word_count"":35,""empty"":false},{""heading"":""Conclusion"",""start_line"":20,""word_count"":27,""empty"":false},{""heading"":""Recommendations"",""start_line"":23,""word_count"":30,""empty"":false},{""heading"":""Contact"",""start_line"":28,""word_count"":12,""empty"":false}],""important_sentences"":[{""sentence"":""Project Atlas is a fictional warehouse automation programme used to test the Document Intelligence Agent."",""score"":4.39},{""sentence"":""In Q3 2026 the programme reduced average order processing time from 42 minutes to 29 minutes, a 31% improvement."",""score"":7.59},{""sentence"":""Average processing time fell to 29 minutes."",""score"":6.04},{""sentence"":""Robot uptime reached 96.5%, slightly below the 98% target."",""score"":5.85},{""sentence"":""Project Atlas met its processing time and accuracy goals for Q3 2026 and stayed within budget."",""score"":7.25}],""extracted_entities"":{""percentages"":[""31%"",""97.1%"",""99.2%"",""96.5%"",""98%"",""22%""],""monetary_values"":[""$1.24 million"",""$1.30 million""],""dates"":[""Q3 2026"",""1 March 2026"",""31 January 2027"",""Q2 2026"",""30 November 2026"",""Q1 2027"",""15 January 2027""],""emails"":[""jane.doe@example.com""],""urls"":[]},""placeholders"":[]}",,2,COMPLETED,5,2026-12-01T07:29:35.312Z
+9,run_mx4dmc4n,fail_once,3,document_validator,"{""uses"":[""document_reader.text"",""document_reader.document"",""text_analyzer""]}","{""status"":""PASS"",""score"":""10/10"",""checks"":[{""name"":""content_sufficient"",""passed"":true,""severity"":""warning"",""detail"":""Document has 293 words (minimum 50).""},{""name"":""char_count_consistent"",""passed"":true,""severity"":""error"",""detail"":""Reader characters=1853, analyzer characters=1853.""},{""name"":""word_count_cross_check"",""passed"":true,""severity"":""warning"",""detail"":""Independent whitespace recount=291, analyzer=293 (0.7% difference, tolerance 5%).""},{""name"":""keywords_grounded"",""passed"":true,""severity"":""error"",""detail"":""All 12 keywords occur in the source text.""},{""name"":""important_sentences_grounded"",""passed"":true,""severity"":""error"",""detail"":""All 5 important sentences are verbatim from the source.""},{""name"":""structure_detected"",""passed"":true,""severity"":""warning"",""detail"":""8 headings detected.""},{""name"":""no_empty_sections"",""passed"":true,""severity"":""warning"",""detail"":""No empty sections.""},{""name"":""expected_sections_present"",""passed"":true,""severity"":""warning"",""detail"":""All 6 expected report sections found.""},{""name"":""no_placeholders"",""passed"":true,""severity"":""warning"",""detail"":""No placeholder text (TBD, TODO, [..]) found.""},{""name"":""ending_complete"",""passed"":true,""severity"":""warning"",""detail"":""Document ends with a complete sentence.""}],""warnings"":[],""found_sections"":[{""expected"":""Summary / Overview"",""matched_heading"":""executive summary""},{""expected"":""Introduction / Background"",""matched_heading"":""introduction""},{""expected"":""Methodology / Approach"",""matched_heading"":""methodology""},{""expected"":""Results / Findings"",""matched_heading"":""results""},{""expected"":""Conclusion"",""matched_heading"":""conclusion""},{""expected"":""Recommendations / Next steps"",""matched_heading"":""recommendations""}],""missing_sections"":[],""empty_sections"":[],""placeholders"":[],""possibly_truncated"":false}",,1,COMPLETED,1,2026-12-01T07:29:35.351Z
+9,run_mx4dmc4n,fail_once,4,report_generator,"{""analysis_ok"":true,""summarizer"":""COMPLETED""}","{""final_status"":""COMPLETED"",""verified_items"":8,""excluded_items"":0}",,1,COMPLETED,0,2026-12-01T07:29:47.539Z
+9,run_mx4dmc4n,fail_once,0,gemini_report_writer,"{""final_status"":""COMPLETED"",""report_keys"":24}","# Document Intelligence Report
+
+## 1. Original User Goal
+Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report.
+
+## 2. Document Name and Type
+- **Name:** synthetic_test_C_failure_recovery.txt
+- **Type:** txt
+
+## 3. Document Summary
+Project Atlas is a fictional warehouse automation programme at the Northgate warehouse that reduced average order processing time by 31% in Q3 2026. Total expenditure for the quarter was $1.24 million against an approved budget of $1.30 million. Picking accuracy improved to 99.2%, while robot uptime reached 96.5%, missing the 98% target due to conveyor sensor faults. Key recommendations include replacing conveyor sensors, qualifying a second maintenance vendor, and extending automation to the returns area.
+
+## 4. AI-Generated Task Plan (numbered list with tool names)
+1. Extract raw text and document metadata from the uploaded file. (Tool: document_reader)
+2. Analyze document statistics, identify key sections, extract entities, keywords, and important figures. (Tool: text_analyzer)
+3. Validate analysis completeness, detect missing information or placeholders, and check extraction sufficiency. (Tool: document_validator)
+4. Generate the final structured JSON and Markdown summary report. (Tool: report_generator)
+
+## 5. Tasks Completed (table: ID, task, tool, status, attempts, status history)
+| ID | Task | Tool | Status | Attempts | Status History |
+|---|---|---|---|---|---|
+| 1 | Extract raw text and document metadata from the uploaded file. | document_reader | COMPLETED | 1 | PENDING, COMPLETED |
+| 2 | Analyze document statistics, identify key sections, extract entities, keywords, and important figures. | text_analyzer | COMPLETED | 2 | PENDING, RUNNING, FAILED, RETRIED, RUNNING, COMPLETED |
+| 3 | Validate analysis completeness, detect missing information or placeholders, and check extraction sufficiency. | document_validator | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+| 4 | Generate the final structured JSON and Markdown summary report. | report_generator | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+
+## 6. Tools Used
+- ai_planner
+- document_reader
+- text_analyzer
+- document_validator
+- report_generator
+- ai_summarizer
+
+## 7. Total Word Count
+293
+
+## 8. Character Count
+1853
+
+## 9. Important Keywords (with counts)
+- project: 5
+- atlas: 4
+- fictional: 4
+- minutes: 4
+- processing: 4
+- programme: 4
+- time: 4
+- operations: 3
+- review: 3
+- robot: 3
+- target: 3
+- uptime: 3
+
+## 10. Extracted Facts
+
+### Verified Key Information
+- Order processing time was reduced from 42 minutes to 29 minutes in Q3 2026.
+- Total Q3 project spending reached $1.24 million against an approved budget of $1.30 million.
+- The project automates picking and packing operations at the Northgate warehouse.
+- Picking accuracy improved from 97.1% to 99.2%.
+- Robot uptime reached 96.5%, missing its 98% target.
+- Overtime hours decreased by 22% compared to Q2 2026.
+- Conveyor sensor faults were identified as the root cause for missed uptime targets.
+- The project team recommends qualifying a second maintenance vendor by 30 November 2026.
+
+### Important Sentences
+- Project Atlas is a fictional warehouse automation programme used to test the Document Intelligence Agent.
+- In Q3 2026 the programme reduced average order processing time from 42 minutes to 29 minutes, a 31% improvement.
+- Average processing time fell to 29 minutes.
+- Robot uptime reached 96.5%, slightly below the 98% target.
+- Project Atlas met its processing time and accuracy goals for Q3 2026 and stayed within budget.
+
+## 11. Missing Information (missing/empty sections, placeholders, goal items not found, warnings)
+- **Missing Sections:** None
+- **Empty Sections:** None
+- **Placeholders:** None
+- **Goal Items Not Found:**
+  - Budget or cost estimates for extending automation to the returns area in Q1 2027.
+  - Exact calendar dates for the Q4 peak season.
+- **Warnings",,1,COMPLETED,0,2026-12-01T07:30:06.689Z
+10,run_mx4dusk3,off,0,document_reader,"{""file_name"":""synthetic_test_B_incomplete.txt"",""file_type"":""txt"",""mime_type"":""text/plain""}","{""name"":""synthetic_test_B_incomplete.txt"",""type"":""txt"",""mime_type"":""text/plain"",""file_extension"":""txt"",""file_size"":null,""pages"":null,""extraction_method"":""utf8_decode"",""char_count"":617,""word_count_estimate"":91,""line_count"":15,""synthetic"":true}",,1,COMPLETED,2,2026-12-01T07:36:03.624Z
+10,run_mx4dusk3,off,0,ai_planner,"{""goal"":""Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report."",""mode"":""standard"",""document"":""synthetic_test_B_incomplete.txt""}","[{""id"":1,""task"":""Extract full text and metadata from synthetic_test_B_incomplete.txt."",""tool"":""document_reader"",""depends_on"":[],""reason"":""Provides the raw document content and baseline metadata required for down-stream processing."",""planned_by"":""ai_planner""},{""id"":2,""task"":""Calculate text statistics and extract headings, key entities, and explicit placeholders."",""tool"":""text_analyzer"",""depends_on"":[1],""reason"":""Computes exact metrics (word/character count) and detects key sections and missing data markers like '[TO BE CONFIRMED]'."",""planned_by"":""ai_planner""},{""id"":3,""task"":""Validate document completeness, identifying missing sections, placeholders, or sentence truncations."",""tool"":""document_validator"",""depends_on"":[2],""reason"":""Verifies structural integrity and confirms specific gaps identified during text analysis."",""planned_by"":""ai_planner""},{""id"":4,""task"":""Synthesize findings, statistics, missing information, and key insights into a final report."",""tool"":""report_generator"",""depends_on"":[3],""reason"":""Produces the final grounded structured JSON and Markdown analysis report."",""planned_by"":""ai_planner""}]",,1,COMPLETED,0,2026-12-01T07:36:09.742Z
+10,run_mx4dusk3,off,2,text_analyzer,"{""source"":""document_reader.text"",""char_count"":617,""mode"":""standard""}","{""statistics"":{""word_count"":90,""character_count"":617,""character_count_no_spaces"":522,""sentence_count"":13,""paragraph_count"":6,""line_count"":15,""unique_terms"":52,""avg_words_per_sentence"":6.9,""estimated_reading_time_min"":0.5},""keywords"":[{""term"":""vendor"",""count"":4,""density_pct"":4.44},{""term"":""approval"",""count"":2,""density_pct"":2.22},{""term"":""borealis"",""count"":2,""density_pct"":2.22},{""term"":""evaluation"",""count"":2,""density_pct"":2.22},{""term"":""pricing"",""count"":2,""density_pct"":2.22},{""term"":""project"",""count"":2,""density_pct"":2.22},{""term"":""agent"",""count"":1,""density_pct"":1.11},{""term"":""assessment"",""count"":1,""density_pct"":1.11},{""term"":""budget"",""count"":1,""density_pct"":1.11},{""term"":""calls"",""count"":1,""density_pct"":1.11},{""term"":""committee"",""count"":1,""density_pct"":1.11},{""term"":""confirmed"",""count"":1,""density_pct"":1.11}],""repeated_terms"":[{""term"":""vendor"",""count"":4}],""repeated_phrases"":[{""phrase"":""project borealis"",""count"":2}],""headings"":[{""line"":5,""text"":""Overview"",""kind"":""short_title_line""},{""line"":8,""text"":""Findings"",""kind"":""short_title_line""},{""line"":12,""text"":""Next Steps"",""kind"":""short_title_line""},{""line"":14,""text"":""Approval"",""kind"":""short_title_line""}],""sections"":[{""heading"":""Overview"",""start_line"":5,""word_count"":23,""empty"":false},{""heading"":""Findings"",""start_line"":8,""word_count"":26,""empty"":false},{""heading"":""Next Steps"",""start_line"":12,""word_count"":0,""empty"":true},{""heading"":""Approval"",""start_line"":14,""word_count"":21,""empty"":false}],""important_sentences"":[{""sentence"":""Project Borealis is a fictional evaluation of three logistics software vendors."",""score"":1.81},{""sentence"":""The evaluation team reviewed product demos and pricing sheets during October 2026."",""score"":2.65},{""sentence"":""Vendor A offered the lowest licence cost at $48,000 per year."",""score"":2.65},{""sentence"":""Vendor B scored highest on usability."",""score"":1.63},{""sentence"":""Final approval is expected from the steering committee once the security review and the reference calls with existing customers have been"",""score"":2.37}],""extracted_entities"":{""percentages"":[],""monetary_values"":[""$48,000 per year""],""dates"":[""October 2026""],""emails"":[],""urls"":[]},""placeholders"":[{""line"":9,""match"":""TBD"",""context"":""Vendor A offered the lowest licence cost at $48,000 per year. Vendor B scored highest on usability. Vendor C pricing: TBD.""},{""line"":10,""match"":""[TO BE CONFIRMED]"",""context"":""Budget owner: [TO BE CONFIRMED]""}]}",,1,COMPLETED,4,2026-12-01T07:36:09.788Z
+10,run_mx4dusk3,off,3,document_validator,"{""uses"":[""document_reader.text"",""document_reader.document"",""text_analyzer""]}","{""status"":""PASS_WITH_WARNINGS"",""score"":""6/10"",""checks"":[{""name"":""content_sufficient"",""passed"":true,""severity"":""warning"",""detail"":""Document has 90 words (minimum 50).""},{""name"":""char_count_consistent"",""passed"":true,""severity"":""error"",""detail"":""Reader characters=617, analyzer characters=617.""},{""name"":""word_count_cross_check"",""passed"":true,""severity"":""warning"",""detail"":""Independent whitespace recount=89, analyzer=90 (1.1% difference, tolerance 5%).""},{""name"":""keywords_grounded"",""passed"":true,""severity"":""error"",""detail"":""All 12 keywords occur in the source text.""},{""name"":""important_sentences_grounded"",""passed"":true,""severity"":""error"",""detail"":""All 5 important sentences are verbatim from the source.""},{""name"":""structure_detected"",""passed"":true,""severity"":""warning"",""detail"":""4 headings detected.""},{""name"":""no_empty_sections"",""passed"":false,""severity"":""warning"",""detail"":""Sections with a heading but no content: Next Steps""},{""name"":""expected_sections_present"",""passed"":false,""severity"":""warning"",""detail"":""Expected report sections not found as headings (heuristic): Introduction / Background, Methodology / Approach, Conclusion""},{""name"":""no_placeholders"",""passed"":false,""severity"":""warning"",""detail"":""2 placeholder(s) indicate incomplete information: \""TBD\"" (line 9), \""[TO BE CONFIRMED]\"" (line 10)""},{""name"":""ending_complete"",""passed"":false,""severity"":""warning"",""detail"":""Document may be truncated: the final line ends mid-sentence (\""...urity review and the reference calls with existing customers have been\"").""}],""warnings"":[""Sections with a heading but no content: Next Steps"",""Expected report sections not found as headings (heuristic): Introduction / Background, Methodology / Approach, Conclusion"",""2 placeholder(s) indicate incomplete information: \""TBD\"" (line 9), \""[TO BE CONFIRMED]\"" (line 10)"",""Document may be truncated: the final line ends mid-sentence (\""...urity review and the reference calls with existing customers have been\"").""],""found_sections"":[{""expected"":""Summary / Overview"",""matched_heading"":""overview""},{""expected"":""Results / Findings"",""matched_heading"":""findings""},{""expected"":""Recommendations / Next steps"",""matched_heading"":""next steps""}],""missing_sections"":[""Introduction / Background"",""Methodology / Approach"",""Conclusion""],""empty_sections"":[""Next Steps""],""placeholders"":[{""line"":9,""match"":""TBD"",""context"":""Vendor A offered the lowest licence cost at $48,000 per year. Vendor B scored highest on usability. Vendor C pricing: TBD.""},{""line"":10,""match"":""[TO BE CONFIRMED]"",""context"":""Budget owner: [TO BE CONFIRMED]""}],""possibly_truncated"":true}",,1,COMPLETED,1,2026-12-01T07:36:09.830Z
+10,run_mx4dusk3,off,4,report_generator,"{""analysis_ok"":true,""summarizer"":""COMPLETED""}","{""final_status"":""COMPLETED_WITH_WARNINGS"",""verified_items"":7,""excluded_items"":0}",,1,COMPLETED,0,2026-12-01T07:36:18.592Z
+10,run_mx4dusk3,off,0,gemini_report_writer,"{""final_status"":""COMPLETED_WITH_WARNINGS"",""report_keys"":24}","# Document Intelligence Report
+
+## 1. Original User Goal
+Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report.
+
+## 2. Document Name and Type
+- Name: synthetic_test_B_incomplete.txt
+- Type: txt (text/plain)
+
+## 3. Document Summary
+This document details the Project Borealis vendor assessment, which evaluated three logistics software vendors in October 2026. Vendor A offered the lowest license cost at $48,000 per year, while Vendor B scored highest on usability. Pricing for Vendor C is listed as TBD, and the budget owner remains to be confirmed. The document is intentionally incomplete, leaving the Next Steps section empty and cutting off mid-sentence under Approval.
+
+## 4. AI-Generated Task Plan
+1. Extract full text and metadata from synthetic_test_B_incomplete.txt. (Tool: document_reader)
+2. Calculate text statistics and extract headings, key entities, and explicit placeholders. (Tool: text_analyzer)
+3. Validate document completeness, identifying missing sections, placeholders, or sentence truncations. (Tool: document_validator)
+4. Synthesize findings, statistics, missing information, and key insights into a final report. (Tool: report_generator)
+
+## 5. Tasks Completed
+| ID | Task | Tool | Status | Attempts | Status History |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Extract full text and metadata from synthetic_test_B_incomplete.txt. | document_reader | COMPLETED | 1 | PENDING, COMPLETED |
+| 2 | Calculate text statistics and extract headings, key entities, and explicit placeholders. | text_analyzer | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+| 3 | Validate document completeness, identifying missing sections, placeholders, or sentence truncations. | document_validator | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+| 4 | Synthesize findings, statistics, missing information, and key insights into a final report. | report_generator | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+
+## 6. Tools Used
+- ai_planner
+- document_reader
+- text_analyzer
+- document_validator
+- report_generator
+- ai_summarizer
+- gemini_report_writer
+
+## 7. Total Word Count
+90
+
+## 8. Character Count
+617
+
+## 9. Important Keywords
+- vendor: 4
+- approval: 2
+- borealis: 2
+- evaluation: 2
+- pricing: 2
+- project: 2
+- agent: 1
+- assessment: 1
+- budget: 1
+- calls: 1
+- committee: 1
+- confirmed: 1
+
+## 10. Extracted Facts
+Verified Key Information:
+- Project Borealis evaluates three logistics software vendors.
+- The review of product demos and pricing sheets occurred in October 2026.
+- Vendor A had the lowest annual licence cost.
+- Vendor B earned the highest score for usability.
+- Pricing for Vendor C is currently undetermined.
+- The budget owner has not yet been confirmed.
+- Steering committee approval depends on security reviews and customer reference calls.
+
+Important Sentences:
+- Project Borealis is a fictional evaluation of three logistics software vendors.
+- The evaluation team reviewed product demos and pricing sheets during October 2026.
+- Vendor A offered the lowest licence cost at $48,000 per year.
+- Vendor B scored highest on usability.
+- Final approval is expected from the steering committee once the security review and the reference calls with existing customers have been
+
+## 11. Missing Information
+Missing Sections:
+- Introduction / Background
+- Methodology / Approach
+- Conclusion
+
+Empty Sections:
+- Next Steps
+
+Placeholders:
+- Line 9: ""TBD"" (Context: Vendor A offered the lowest licence cost at $48,000 per year. Vendor B scored highest on usability. Vendor C pricing: TBD.)
+- Line 10: ""[TO BE CONFIRMED]"" (Context: Budget owner: [TO BE CONFIRMED])
+
+Requested Items Not Found in Document:
+- Pricing for Vendor C (marked as TBD)
+- Budget owner identity (marked as [TO BE CONFIRMED])
+- Next Steps content (the section is blank)
+- Complete Approval section text (cuts off mid-sentence)
+- Data required to calculate full vendor evaluation statistics
+- Missin",,1,COMPLETED,0,2026-12-01T07:36:32.089Z
+11,run_mx4dvycz,fail_always,0,document_reader,"{""file_name"":""synthetic_test_D_unrecoverable.txt"",""file_type"":""txt"",""mime_type"":""text/plain""}","{""name"":""synthetic_test_D_unrecoverable.txt"",""type"":""txt"",""mime_type"":""text/plain"",""file_extension"":""txt"",""file_size"":null,""pages"":null,""extraction_method"":""utf8_decode"",""char_count"":1853,""word_count_estimate"":293,""line_count"":29,""synthetic"":true}",,1,COMPLETED,1,2026-12-01T07:36:57.799Z
+11,run_mx4dvycz,fail_always,0,ai_planner,"{""goal"":""Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report."",""mode"":""standard"",""document"":""synthetic_test_D_unrecoverable.txt""}","[{""id"":1,""task"":""Extract full text content and metadata from synthetic_test_D_unrecoverable.txt."",""tool"":""document_reader"",""depends_on"":[],""reason"":""Establishes the initial textual baseline and structural metadata required by downstream analysis steps."",""planned_by"":""ai_planner""},{""id"":2,""task"":""Perform deterministic analysis to compute text statistics, identify key headings, extract entities, metrics, and important sentences."",""tool"":""text_analyzer"",""depends_on"":[1],""reason"":""Fulfills the user requirements to analyze document sections, calculate statistics, and pull out core quantitative results (e.g., processing times, spend, robot uptime)."",""planned_by"":""ai_planner""},{""id"":3,""task"":""Validate extraction completeness, check for structural gaps, missing details, or data inconsistencies."",""tool"":""document_validator"",""depends_on"":[2],""reason"":""Addresses the user goal to identify missing information and verify that text analysis results are sufficiently consistent and complete."",""planned_by"":""ai_planner""},{""id"":4,""task"":""Compile findings into a grounded JSON and Markdown report containing summary metrics, section breakdowns, and recommendations."",""tool"":""report_generator"",""depends_on"":[3],""reason"":""Produces the final structured report as specified by the user prompt."",""planned_by"":""ai_planner""}]",,1,COMPLETED,0,2026-12-01T07:37:03.888Z
+11,run_mx4dvycz,fail_always,2,text_analyzer,"{""source"":""document_reader.text"",""char_count"":1853,""mode"":""standard""}",,INJECTED_TEST_FAILURE: text_analyzer raised a deliberate error on attempt 1 (test_mode=fail_always).,1,FAILED (retry scheduled),0,2026-12-01T07:37:03.932Z
+11,run_mx4dvycz,fail_always,2,text_analyzer,"{""source"":""document_reader.text"",""char_count"":1853,""mode"":""standard""}",,INJECTED_TEST_FAILURE: text_analyzer raised a deliberate error on attempt 2 (test_mode=fail_always).,2,FAILED,0,2026-12-01T07:37:03.972Z
+11,run_mx4dvycz,fail_always,4,report_generator,"{""analysis_ok"":false,""summarizer"":""NOT_RUN""}","{""final_status"":""FAILED"",""verified_items"":0,""excluded_items"":0}",Task 2 (text_analyzer) failed after 2 attempt(s): INJECTED_TEST_FAILURE: text_analyzer raised a deliberate error on attempt 2 (test_mode=fail_always).. Execution stopped safely; dependent tasks were not run.,1,NOT_EXECUTED (error report produced),0,2026-12-01T07:37:04.016Z
+11,run_mx4dvycz,fail_always,0,gemini_report_writer,"{""final_status"":""FAILED"",""report_keys"":24}","# Document Intelligence Report
+
+## 1. Original User Goal
+Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report.
+
+## 2. Document Name and Type
+- Name: synthetic_test_D_unrecoverable.txt
+- Type: txt
+
+## 3. Document Summary
+Not available (execution halted before analysis).
+
+## 4. AI-Generated Task Plan
+1. Extract full text content and metadata from synthetic_test_D_unrecoverable.txt. (Tool: document_reader)
+2. Perform deterministic analysis to compute text statistics, identify key headings, extract entities, metrics, and important sentences. (Tool: text_analyzer)
+3. Validate extraction completeness, check for structural gaps, missing details, or data inconsistencies. (Tool: document_validator)
+4. Compile findings into a grounded JSON and Markdown report containing summary metrics, section breakdowns, and recommendations. (Tool: report_generator)
+
+## 5. Tasks Completed
+| ID | Task | Tool | Status | Attempts | Status History |
+|---|---|---|---|---|---|
+| 1 | Extract full text content and metadata from synthetic_test_D_unrecoverable.txt. | document_reader | COMPLETED | 1 | PENDING -> COMPLETED |
+| 2 | Perform deterministic analysis to compute text statistics, identify key headings, extract entities, metrics, and important sentences. | text_analyzer | FAILED | 2 | PENDING -> RUNNING -> FAILED -> RETRIED -> RUNNING -> FAILED |
+| 3 | Validate extraction completeness, check for structural gaps, missing details, or data inconsistencies. | document_validator | NOT_EXECUTED | 0 | PENDING |
+| 4 | Compile findings into a grounded JSON and Markdown report containing summary metrics, section breakdowns, and recommendations. | report_generator | NOT_EXECUTED | 0 | PENDING |
+
+## 6. Tools Used
+- ai_planner
+- document_reader
+- text_analyzer
+- gemini_report_writer
+
+## 7. Total Word Count
+293
+
+## 8. Character Count
+1853
+
+## 9. Important Keywords
+None
+
+## 10. Extracted Facts
+None
+
+## 11. Missing Information
+- Missing Sections: None
+- Empty Sections: None
+- Placeholders: None
+- Goal Items Not Found: None
+- Warnings: None
+
+## 12. Validation Results
+Not available
+
+## 13. Errors Encountered
+- Task ID: 2, Tool: text_analyzer, Attempt: 1, Error: INJECTED_TEST_FAILURE: text_analyzer raised a deliberate error on attempt 1 (test_mode=fail_always).
+- Task ID: 2, Tool: text_analyzer, Attempt: 2, Error: INJECTED_TEST_FAILURE: text_analyzer raised a deliberate error on attempt 2 (test_mode=fail_always).
+
+## 14. Recovery Attempts
+- Task ID: 2, Tool: text_analyzer, Failed Attempt: 1, Action: retry, Retry Attempt: 2, Outcome: FAILED, Error: INJECTED_TEST_FAILURE: text_analyzer raised a deliberate error on attempt 1 (test_mode=fail_always).
+
+## 15. Final Execution Status
+Final Status: FAILED
+Halt Reason: Task 2 (text_analyzer) failed after 2 attempt(s): INJECTED_TEST_FAILURE: text_analyzer raised a deliberate error on attempt 2 (test_mode=fail_always).. Execution stopped safely; dependent tasks were not run.",,1,COMPLETED,0,2026-12-01T07:37:15.327Z
+12,run_mx4dwtl9,off,0,document_reader,"{""file_name"":""synthetic_webhook_test.txt"",""file_type"":""inline_text"",""mime_type"":""text/plain""}","{""name"":""synthetic_webhook_test.txt"",""type"":""inline_text"",""mime_type"":""text/plain"",""file_extension"":""txt"",""file_size"":null,""pages"":null,""extraction_method"":""inline_text"",""char_count"":681,""word_count_estimate"":106,""line_count"":15,""synthetic"":false}",,1,COMPLETED,1,2026-12-01T07:37:38.276Z
+12,run_mx4dwtl9,off,0,ai_planner,"{""goal"":""Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report."",""mode"":""quick"",""document"":""synthetic_webhook_test.txt""}","[{""id"":1,""task"":""Extract raw text and document metadata from the file."",""tool"":""document_reader"",""depends_on"":[],""reason"":""Provides the initial text extraction baseline as required for processing."",""planned_by"":""ai_planner""},{""id"":2,""task"":""Analyze document statistics, key headings, important sentences, and metrics."",""tool"":""text_analyzer"",""depends_on"":[1],""reason"":""Calculates word/character statistics and identifies key sections such as Overview, Results, and Recommendations."",""planned_by"":""ai_planner""},{""id"":3,""task"":""Validate extracted data and check for missing information, placeholders, or truncation."",""tool"":""document_validator"",""depends_on"":[2],""reason"":""Ensures complete coverage of key metrics and notes any disclaimer/synthetic document placeholders."",""planned_by"":""ai_planner""},{""id"":4,""task"":""Generate the final structured JSON and Markdown summary report."",""tool"":""report_generator"",""depends_on"":[3],""reason"":""Synthesizes analysis outputs into a concise, grounded final report per user goal."",""planned_by"":""ai_planner""}]",,1,COMPLETED,0,2026-12-01T07:37:46.042Z
+12,run_mx4dwtl9,off,2,text_analyzer,"{""source"":""document_reader.text"",""char_count"":681,""mode"":""quick""}","{""statistics"":{""word_count"":105,""character_count"":681,""character_count_no_spaces"":571,""sentence_count"":13,""paragraph_count"":6,""line_count"":15,""unique_terms"":54,""avg_words_per_sentence"":8.1,""estimated_reading_time_min"":0.5},""keywords"":[{""term"":""pilot"",""count"":4,""density_pct"":3.81},{""term"":""chatbot"",""count"":2,""density_pct"":1.9},{""term"":""customer"",""count"":2,""density_pct"":1.9},{""term"":""fictional"",""count"":2,""density_pct"":1.9},{""term"":""human"",""count"":2,""density_pct"":1.9},{""term"":""northwind"",""count"":2,""density_pct"":1.9},{""term"":""agents"",""count"":1,""density_pct"":0.95},{""term"":""average"",""count"":1,""density_pct"":0.95}],""repeated_terms"":[{""term"":""pilot"",""count"":4}],""repeated_phrases"":[{""phrase"":""fictional northwind"",""count"":2},{""phrase"":""northwind pilot"",""count"":2}],""headings"":[{""line"":5,""text"":""Overview"",""kind"":""short_title_line""},{""line"":8,""text"":""Results"",""kind"":""short_title_line""},{""line"":11,""text"":""Recommendations"",""kind"":""short_title_line""},{""line"":14,""text"":""Conclusion"",""kind"":""short_title_line""}],""sections"":[{""heading"":""Overview"",""start_line"":5,""word_count"":29,""empty"":false},{""heading"":""Results"",""start_line"":8,""word_count"":26,""empty"":false},{""heading"":""Recommendations"",""start_line"":11,""word_count"":18,""empty"":false},{""heading"":""Conclusion"",""start_line"":14,""word_count"":13,""empty"":false}],""important_sentences"":[{""sentence"":""The fictional Northwind pilot tested a new customer support chatbot for six weeks in September 2026."",""score"":4.5},{""sentence"":""Escalations to human agents fell by 22%."",""score"":2.63},{""sentence"":""The pilot met its main targets and should continue with a limited rollout."",""score"":2.61}],""extracted_entities"":{""percentages"":[""68%"",""22%""],""monetary_values"":[],""dates"":[""September 2026"",""Q1 2027""],""emails"":[],""urls"":[]},""placeholders"":[]}",,1,COMPLETED,6,2026-12-01T07:37:46.092Z
+12,run_mx4dwtl9,off,3,document_validator,"{""uses"":[""document_reader.text"",""document_reader.document"",""text_analyzer""]}","{""status"":""PASS_WITH_WARNINGS"",""score"":""9/10"",""checks"":[{""name"":""content_sufficient"",""passed"":true,""severity"":""warning"",""detail"":""Document has 105 words (minimum 50).""},{""name"":""char_count_consistent"",""passed"":true,""severity"":""error"",""detail"":""Reader characters=681, analyzer characters=681.""},{""name"":""word_count_cross_check"",""passed"":true,""severity"":""warning"",""detail"":""Independent whitespace recount=104, analyzer=105 (1.0% difference, tolerance 5%).""},{""name"":""keywords_grounded"",""passed"":true,""severity"":""error"",""detail"":""All 8 keywords occur in the source text.""},{""name"":""important_sentences_grounded"",""passed"":true,""severity"":""error"",""detail"":""All 3 important sentences are verbatim from the source.""},{""name"":""structure_detected"",""passed"":true,""severity"":""warning"",""detail"":""4 headings detected.""},{""name"":""no_empty_sections"",""passed"":true,""severity"":""warning"",""detail"":""No empty sections.""},{""name"":""expected_sections_present"",""passed"":false,""severity"":""warning"",""detail"":""Expected report sections not found as headings (heuristic): Introduction / Background, Methodology / Approach""},{""name"":""no_placeholders"",""passed"":true,""severity"":""warning"",""detail"":""No placeholder text (TBD, TODO, [..]) found.""},{""name"":""ending_complete"",""passed"":true,""severity"":""warning"",""detail"":""Document ends with a complete sentence.""}],""warnings"":[""Expected report sections not found as headings (heuristic): Introduction / Background, Methodology / Approach""],""found_sections"":[{""expected"":""Summary / Overview"",""matched_heading"":""overview""},{""expected"":""Results / Findings"",""matched_heading"":""results""},{""expected"":""Conclusion"",""matched_heading"":""conclusion""},{""expected"":""Recommendations / Next steps"",""matched_heading"":""recommendations""}],""missing_sections"":[""Introduction / Background"",""Methodology / Approach""],""empty_sections"":[],""placeholders"":[],""possibly_truncated"":false}",,1,COMPLETED,0,2026-12-01T07:37:46.130Z
+12,run_mx4dwtl9,off,4,report_generator,"{""analysis_ok"":true,""summarizer"":""COMPLETED""}","{""final_status"":""COMPLETED_WITH_WARNINGS"",""verified_items"":6,""excluded_items"":0}",,1,COMPLETED,0,2026-12-01T07:37:50.912Z
+12,run_mx4dwtl9,off,0,gemini_report_writer,"{""final_status"":""COMPLETED_WITH_WARNINGS"",""report_keys"":24}","# Document Intelligence Report
+
+## 1. Original User Goal
+Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report.
+
+## 2. Document Name and Type
+- Document Name: synthetic_webhook_test.txt
+- Document Type: inline_text
+
+## 3. Document Summary
+The fictional Northwind pilot evaluated a new customer support chatbot over a six-week period in September 2026. During the test, the chatbot handled 4,200 conversations and resolved 68% of them without human assistance. Performance metrics showed a drop in average first response time from 9 minutes to 40 seconds while maintaining a customer satisfaction score of 4.3 out of 5. Based on these positive findings, the team recommends expanding the pilot to the billing queue in Q1 2027.
+
+## 4. AI-Generated Task Plan
+1. Tool: document_reader — Extract raw text and document metadata from the file.
+2. Tool: text_analyzer — Analyze document statistics, key headings, important sentences, and metrics.
+3. Tool: document_validator — Validate extracted data and check for missing information, placeholders, or truncation.
+4. Tool: report_generator — Generate the final structured JSON and Markdown summary report.
+
+## 5. Tasks Completed
+| ID | Task | Tool | Status | Attempts | Status History |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Extract raw text and document metadata from the file. | document_reader | COMPLETED | 1 | PENDING, COMPLETED |
+| 2 | Analyze document statistics, key headings, important sentences, and metrics. | text_analyzer | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+| 3 | Validate extracted data and check for missing information, placeholders, or truncation. | document_validator | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+| 4 | Generate the final structured JSON and Markdown summary report. | report_generator | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+
+## 6. Tools Used
+- ai_planner
+- document_reader
+- text_analyzer
+- document_validator
+- report_generator
+- ai_summarizer
+- gemini_report_writer
+
+## 7. Total Word Count
+105
+
+## 8. Character Count
+681
+
+## 9. Important Keywords
+- pilot: 4
+- chatbot: 2
+- customer: 2
+- fictional: 2
+- human: 2
+- northwind: 2
+- agents: 1
+- average: 1
+
+## 10. Extracted Facts
+Verified Key Information:
+- The Northwind pilot evaluated a new customer support chatbot over six weeks in September 2026.
+- The chatbot processed 4,200 conversations and achieved a 68% self-resolution rate.
+- Average first response time decreased significantly from 9 minutes to 40 seconds.
+- Customer satisfaction remained steady at 4.3 out of 5.
+- Escalations to human agents decreased by 22%.
+- The team suggests expanding the chatbot pilot to the billing queue in Q1 2027 and conducting monthly escalation rule reviews.
+
+Important Sentences:
+- The fictional Northwind pilot tested a new customer support chatbot for six weeks in September 2026.
+- Escalations to human agents fell by 22%.
+- The pilot met its main targets and should continue with a limited rollout.
+
+## 11. Missing Information
+- Missing Sections: Introduction / Background, Methodology / Approach
+- Empty Sections: None
+- Placeholders: None
+- Goal Items Not Found in Document:
+  - Introduction / Background section
+  - Methodology / Approach section
+  - Project budget and financial costs
+  - Individual human agent performance metrics
+- Warnings:
+  - No goal supplied; the default analysis goal was used.
+  - Expected report sections not found as headings (heuristic): Introduction / Background, Methodology / Approach
+
+## 12. Validation Results
+- Overall Status: PASS_WITH_WARNINGS
+- Score: 9/10
+
+Checks:
+- content_sufficient: Passed | Severity: warning | Detail: Document has 105 words (minimum 50).
+- char_count_consistent: Passed | Severity: error | Detail: Reader characters=681, analyzer characters=681.
+- word_count_cross_check: Passed | Severity: warning | Detail: Independent whitespace recount=104, analyzer=105 (1.0% differe",,1,COMPLETED,0,2026-12-01T07:38:04.899Z
+13,run_mx4e1lbl,off,0,document_reader,"{""file_name"":""synthetic_test_A_complete.txt"",""file_type"":""txt"",""mime_type"":""text/plain""}","{""name"":""synthetic_test_A_complete.txt"",""type"":""txt"",""mime_type"":""text/plain"",""file_extension"":""txt"",""file_size"":null,""pages"":null,""extraction_method"":""utf8_decode"",""char_count"":1853,""word_count_estimate"":293,""line_count"":29,""synthetic"":true}",,1,COMPLETED,1,2026-12-01T07:41:20.836Z
+13,run_mx4e1lbl,off,0,ai_planner,"{""goal"":""Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report."",""mode"":""standard"",""document"":""synthetic_test_A_complete.txt""}","[{""id"":1,""task"":""Extract raw text and metadata from the document file."",""tool"":""document_reader"",""depends_on"":[],""reason"":""Verify file readability and establish the baseline metadata for processing."",""planned_by"":""ai_planner""},{""id"":2,""task"":""Compute text statistics, extract key sections, terms, and numerical metrics."",""tool"":""text_analyzer"",""depends_on"":[1],""reason"":""Identify structural sections, key entities, quantitative performance metrics, and calculate sentence/word statistics."",""planned_by"":""ai_planner""},{""id"":3,""task"":""Validate text extraction, completeness, missing content, and analysis consistency."",""tool"":""document_validator"",""depends_on"":[2],""reason"":""Ensure all key operational metrics are captured without truncation or missing required data."",""planned_by"":""ai_planner""},{""id"":4,""task"":""Generate the final grounded JSON and Markdown summary report."",""tool"":""report_generator"",""depends_on"":[3],""reason"":""Synthesize validated findings into a structured report answering all parts of the user request."",""planned_by"":""ai_planner""}]",,1,COMPLETED,0,2026-12-01T07:41:25.371Z
+13,run_mx4e1lbl,off,2,text_analyzer,"{""source"":""document_reader.text"",""char_count"":1853,""mode"":""standard""}","{""statistics"":{""word_count"":293,""character_count"":1853,""character_count_no_spaces"":1552,""sentence_count"":36,""paragraph_count"":10,""line_count"":29,""unique_terms"":115,""avg_words_per_sentence"":8.1,""estimated_reading_time_min"":1.5},""keywords"":[{""term"":""project"",""count"":5,""density_pct"":1.71},{""term"":""atlas"",""count"":4,""density_pct"":1.37},{""term"":""fictional"",""count"":4,""density_pct"":1.37},{""term"":""minutes"",""count"":4,""density_pct"":1.37},{""term"":""processing"",""count"":4,""density_pct"":1.37},{""term"":""programme"",""count"":4,""density_pct"":1.37},{""term"":""time"",""count"":4,""density_pct"":1.37},{""term"":""operations"",""count"":3,""density_pct"":1.02},{""term"":""review"",""count"":3,""density_pct"":1.02},{""term"":""robot"",""count"":3,""density_pct"":1.02},{""term"":""target"",""count"":3,""density_pct"":1.02},{""term"":""uptime"",""count"":3,""density_pct"":1.02}],""repeated_terms"":[{""term"":""project"",""count"":5},{""term"":""atlas"",""count"":4},{""term"":""fictional"",""count"":4},{""term"":""minutes"",""count"":4},{""term"":""processing"",""count"":4},{""term"":""programme"",""count"":4},{""term"":""time"",""count"":4},{""term"":""operations"",""count"":3},{""term"":""review"",""count"":3},{""term"":""robot"",""count"":3},{""term"":""target"",""count"":3},{""term"":""uptime"",""count"":3},{""term"":""warehouse"",""count"":3}],""repeated_phrases"":[{""phrase"":""project atlas"",""count"":4},{""phrase"":""processing time"",""count"":4},{""phrase"":""robot uptime"",""count"":3},{""phrase"":""maintenance vendor"",""count"":2}],""headings"":[{""line"":5,""text"":""Executive Summary"",""kind"":""short_title_line""},{""line"":8,""text"":""Introduction"",""kind"":""short_title_line""},{""line"":11,""text"":""Methodology"",""kind"":""short_title_line""},{""line"":14,""text"":""Results"",""kind"":""short_title_line""},{""line"":17,""text"":""Risks"",""kind"":""short_title_line""},{""line"":20,""text"":""Conclusion"",""kind"":""short_title_line""},{""line"":23,""text"":""Recommendations"",""kind"":""short_title_line""},{""line"":28,""text"":""Contact"",""kind"":""short_title_line""}],""sections"":[{""heading"":""Executive Summary"",""start_line"":5,""word_count"":46,""empty"":false},{""heading"":""Introduction"",""start_line"":8,""word_count"":40,""empty"":false},{""heading"":""Methodology"",""start_line"":11,""word_count"":41,""empty"":false},{""heading"":""Results"",""start_line"":14,""word_count"":32,""empty"":false},{""heading"":""Risks"",""start_line"":17,""word_count"":35,""empty"":false},{""heading"":""Conclusion"",""start_line"":20,""word_count"":27,""empty"":false},{""heading"":""Recommendations"",""start_line"":23,""word_count"":30,""empty"":false},{""heading"":""Contact"",""start_line"":28,""word_count"":12,""empty"":false}],""important_sentences"":[{""sentence"":""Project Atlas is a fictional warehouse automation programme used to test the Document Intelligence Agent."",""score"":4.39},{""sentence"":""In Q3 2026 the programme reduced average order processing time from 42 minutes to 29 minutes, a 31% improvement."",""score"":7.59},{""sentence"":""Average processing time fell to 29 minutes."",""score"":6.04},{""sentence"":""Robot uptime reached 96.5%, slightly below the 98% target."",""score"":5.85},{""sentence"":""Project Atlas met its processing time and accuracy goals for Q3 2026 and stayed within budget."",""score"":7.25}],""extracted_entities"":{""percentages"":[""31%"",""97.1%"",""99.2%"",""96.5%"",""98%"",""22%""],""monetary_values"":[""$1.24 million"",""$1.30 million""],""dates"":[""Q3 2026"",""1 March 2026"",""31 January 2027"",""Q2 2026"",""30 November 2026"",""Q1 2027"",""15 January 2027""],""emails"":[""jane.doe@example.com""],""urls"":[]},""placeholders"":[]}",,1,COMPLETED,6,2026-12-01T07:41:25.420Z
+13,run_mx4e1lbl,off,3,document_validator,"{""uses"":[""document_reader.text"",""document_reader.document"",""text_analyzer""]}","{""status"":""PASS"",""score"":""10/10"",""checks"":[{""name"":""content_sufficient"",""passed"":true,""severity"":""warning"",""detail"":""Document has 293 words (minimum 50).""},{""name"":""char_count_consistent"",""passed"":true,""severity"":""error"",""detail"":""Reader characters=1853, analyzer characters=1853.""},{""name"":""word_count_cross_check"",""passed"":true,""severity"":""warning"",""detail"":""Independent whitespace recount=291, analyzer=293 (0.7% difference, tolerance 5%).""},{""name"":""keywords_grounded"",""passed"":true,""severity"":""error"",""detail"":""All 12 keywords occur in the source text.""},{""name"":""important_sentences_grounded"",""passed"":true,""severity"":""error"",""detail"":""All 5 important sentences are verbatim from the source.""},{""name"":""structure_detected"",""passed"":true,""severity"":""warning"",""detail"":""8 headings detected.""},{""name"":""no_empty_sections"",""passed"":true,""severity"":""warning"",""detail"":""No empty sections.""},{""name"":""expected_sections_present"",""passed"":true,""severity"":""warning"",""detail"":""All 6 expected report sections found.""},{""name"":""no_placeholders"",""passed"":true,""severity"":""warning"",""detail"":""No placeholder text (TBD, TODO, [..]) found.""},{""name"":""ending_complete"",""passed"":true,""severity"":""warning"",""detail"":""Document ends with a complete sentence.""}],""warnings"":[],""found_sections"":[{""expected"":""Summary / Overview"",""matched_heading"":""executive summary""},{""expected"":""Introduction / Background"",""matched_heading"":""introduction""},{""expected"":""Methodology / Approach"",""matched_heading"":""methodology""},{""expected"":""Results / Findings"",""matched_heading"":""results""},{""expected"":""Conclusion"",""matched_heading"":""conclusion""},{""expected"":""Recommendations / Next steps"",""matched_heading"":""recommendations""}],""missing_sections"":[],""empty_sections"":[],""placeholders"":[],""possibly_truncated"":false}",,1,COMPLETED,0,2026-12-01T07:41:25.456Z
+13,run_mx4e1lbl,off,4,report_generator,"{""analysis_ok"":true,""summarizer"":""COMPLETED""}","{""final_status"":""COMPLETED"",""verified_items"":8,""excluded_items"":0}",,1,COMPLETED,0,2026-12-01T07:41:35.394Z
+13,run_mx4e1lbl,off,0,gemini_report_writer,"{""final_status"":""COMPLETED"",""report_keys"":24}","# Document Intelligence Report
+
+## 1. Original User Goal
+Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report.
+
+## 2. Document Name and Type
+- Document Name: synthetic_test_A_complete.txt
+- Document Type: txt
+
+## 3. Document Summary
+Project Atlas is a fictional warehouse automation programme at the Northgate warehouse covering its Q3 2026 operations review. During Q3 2026, average order processing time decreased from 42 to 29 minutes, picking accuracy improved to 99.2%, and total spend reached $1.24 million against a $1.30 million budget. Robot uptime was 96.5%, falling short of its 98% target due to conveyor sensor faults. Key recommendations include replacing conveyor sensors before Q4 peak season and qualifying a second maintenance vendor.
+
+## 4. AI-Generated Task Plan
+1. Extract raw text and metadata from the document file. (Tool: document_reader)
+2. Compute text statistics, extract key sections, terms, and numerical metrics. (Tool: text_analyzer)
+3. Validate text extraction, completeness, missing content, and analysis consistency. (Tool: document_validator)
+4. Generate the final grounded JSON and Markdown summary report. (Tool: report_generator)
+
+## 5. Tasks Completed
+| ID | Task | Tool | Status | Attempts | Status History |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Extract raw text and metadata from the document file. | document_reader | COMPLETED | 1 | PENDING, COMPLETED |
+| 2 | Compute text statistics, extract key sections, terms, and numerical metrics. | text_analyzer | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+| 3 | Validate text extraction, completeness, missing content, and analysis consistency. | document_validator | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+| 4 | Generate the final grounded JSON and Markdown summary report. | report_generator | COMPLETED | 1 | PENDING, RUNNING, COMPLETED |
+
+## 6. Tools Used
+- ai_planner
+- document_reader
+- text_analyzer
+- document_validator
+- report_generator
+- ai_summarizer
+- gemini_report_writer
+
+## 7. Total Word Count
+293
+
+## 8. Character Count
+1853
+
+## 9. Important Keywords
+- project: 5
+- atlas: 4
+- fictional: 4
+- minutes: 4
+- processing: 4
+- programme: 4
+- time: 4
+- operations: 3
+- review: 3
+- robot: 3
+- target: 3
+- uptime: 3
+
+## 10. Extracted Facts
+Verified Key Information:
+- Order processing time was reduced from 42 to 29 minutes in Q3 2026, representing a 31% improvement.
+- Total Q3 expenditure was $1.24 million compared to an approved budget of $1.30 million.
+- The project timeframe runs from 1 March 2026 to a planned completion date of 31 January 2027.
+- Warehouse picking accuracy increased from 97.1% to 99.2%.
+- Robot uptime reached 96.5%, missing the target of 98%.
+- Overtime hours were reduced by 22% compared to Q2 2026.
+- Conveyor sensor faults are identified as the root cause for robot uptime falling below target.
+- The programme owner is Jane Doe (fictional), contactable at jane.doe@example.com.
+
+Important Sentences:
+- Project Atlas is a fictional warehouse automation programme used to test the Document Intelligence Agent.
+- In Q3 2026 the programme reduced average order processing time from 42 minutes to 29 minutes, a 31% improvement.
+- Average processing time fell to 29 minutes.
+- Robot uptime reached 96.5%, slightly below the 98% target.
+- Project Atlas met its processing time and accuracy goals for Q3 2026 and stayed within budget.
+
+## 11. Missing Information
+- Missing Sections: None
+- Empty Sections: None
+- Placeholders: None
+- Goal Items Not Found in Document:
+  - Raw order log dataset for independent statistical re-calculation
+  - Itemized cost breakdown of the $1.24 million spend
+  - Specific financial impact or cost savings resulting from reduced overtime hours
+- Warnings: None
+
+## 12. Validation Results
+- Overall Status: PASS
+- Score: 10/10
+
+Checks:
+- content_sufficient: Passed (Detail: Document has 293 words (minimum 50).)
+- char_count_",,1,COMPLETED,0,2026-12-01T07:41:58.551Z
