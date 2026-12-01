@@ -1,0 +1,1312 @@
+{
+  "name": "Document Intelligence Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "document-intelligence-agent",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryPropertyName": "file"
+        }
+      },
+      "id": "114da93e-9a35-46a9-8545-df8afbf58f10",
+      "name": "Document Upload Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        192
+      ],
+      "webhookId": "9f759f24-533e-4eb5-8fdc-bdb49aa1e5b5",
+      "notes": "INPUT. POST multipart/form-data: file field (TXT or PDF) + optional fields goal, mode (quick|standard|detailed), test_mode (off|fail_once|fail_always). Or JSON with document_text. OUTPUT: request + binary file. Response is sent by the Respond node at the end."
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT: Input Normaliser\n// WHY: Webhook uploads and manual test runs arrive in different shapes; every later node needs one contract.\n// INPUT: webhook item ({body, query, headers} + binary file) or synthetic test item (+ binary 'data')\n// OUTPUT: goal, mode, test_mode, file metadata, file_type (pdf | txt | inline_text | unsupported | missing); file moved to binary 'data'\nconst item = $input.first();\nconst j = item.json || {};\nconst fromWebhook = j.body !== undefined && j.headers !== undefined;\nconst src = fromWebhook ? (j.body || {}) : j;\nconst q = fromWebhook ? (j.query || {}) : {};\nconst pick = (k) => (src[k] !== undefined && src[k] !== '' ? src[k] : q[k]);\n\nconst DEFAULT_GOAL = 'Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report.';\nconst goal = String(pick('goal') || '').trim() || DEFAULT_GOAL;\nconst MODES = ['quick', 'standard', 'detailed'];\nconst modeRaw = String(pick('mode') || 'standard').toLowerCase().trim();\nconst mode = MODES.includes(modeRaw) ? modeRaw : 'standard';\nconst TEST_MODES = ['off', 'fail_once', 'fail_always'];\nconst tmRaw = String(pick('test_mode') || 'off').toLowerCase().trim();\nconst test_mode = TEST_MODES.includes(tmRaw) ? tmRaw : 'off';\n\nconst warnings = [];\nif (!MODES.includes(modeRaw)) warnings.push('Unknown mode \"' + modeRaw + '\"; defaulted to standard.');\nif (!TEST_MODES.includes(tmRaw)) warnings.push('Unknown test_mode \"' + tmRaw + '\"; defaulted to off.');\nif (!String(pick('goal') || '').trim()) warnings.push('No goal supplied; the default analysis goal was used.');\n\nconst binKeys = Object.keys(item.binary || {});\nlet binary;\nlet file_name = String(pick('file_name') || '');\nlet mime_type = '';\nlet ext = '';\nlet file_size = null;\nif (binKeys.length > 0) {\n  const b = item.binary[binKeys[0]];\n  binary = { data: b };\n  file_name = b.fileName || file_name || 'uploaded_document';\n  mime_type = String(b.mimeType || '').toLowerCase();\n  ext = String(b.fileExtension || (file_name.includes('.') ? file_name.split('.').pop() : '')).toLowerCase();\n  file_size = b.fileSize || null;\n  if (binKeys.length > 1) warnings.push('Multiple files received; only the first (' + binKeys[0] + ') is analysed.');\n}\nconst inline_text = typeof src.document_text === 'string' ? src.document_text : '';\n\nlet file_type;\nif (binary) {\n  if (mime_type.includes('pdf') || ext === 'pdf') file_type = 'pdf';\n  else if (mime_type.startsWith('text/') || ['txt', 'md', 'text', 'log'].includes(ext)) file_type = 'txt';\n  else file_type = 'unsupported';\n} else if (inline_text) {\n  file_type = 'inline_text';\n  file_name = file_name || 'inline_text.txt';\n  mime_type = 'text/plain';\n  ext = 'txt';\n} else {\n  file_type = 'missing';\n}\n\nconst out = {\n  json: {\n    run_id: 'run_' + Date.now().toString(36),\n    execution_id: String($execution.id),\n    source: fromWebhook ? 'webhook' : 'manual_test',\n    test_case: String(pick('test_case') || (fromWebhook ? 'webhook_request' : 'manual')),\n    synthetic: Boolean(src.synthetic),\n    goal,\n    mode,\n    test_mode,\n    file_name,\n    mime_type,\n    file_extension: ext,\n    file_size,\n    file_type,\n    inline_text,\n    input_warnings: warnings,\n    received_at: new Date().toISOString()\n  }\n};\nif (binary) out.binary = binary;\nreturn [out];\n"
+      },
+      "id": "b256516c-0f2f-41e1-9057-cb1a2d5cf973",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        304
+      ],
+      "notes": "Validates and normalises webhook or test input into one contract: goal, mode, test_mode, file metadata, file_type (pdf/txt/inline_text/unsupported/missing). File is moved to binary property data."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.file_type }}",
+              "rightValue": "pdf",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "720f5d9a-128b-48c7-9d1d-18a390adc4c5",
+      "name": "Is PDF?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        304
+      ],
+      "notes": "Routes PDFs through text extraction; TXT/inline text go straight to the reader."
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {
+          "joinPages": true
+        }
+      },
+      "id": "28596632-d6dc-41ee-a211-13818746d3f6",
+      "name": "Extract PDF Text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        224
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "Extracts the PDF text layer. On error it continues so the Document Reader can report the failure instead of crashing."
+    },
+    {
+      "parameters": {
+        "jsCode": "// TOOL 1: DOCUMENT READER (tool name: document_reader)\n// WHY: Every other tool depends on clean, verified text. Runs before planning so the planner can inspect real document metadata.\n// INPUT: Normalize Input metadata + either PDF extraction output (json.text, json.numpages) or the raw TXT binary 'data'\n// OUTPUT: agent state object: document metadata, extracted text, readability verdict, first audit-log entry\nconst meta = $('Normalize Input').first().json;\nconst cur = $input.first();\nconst t0 = Date.now();\nconst startedAt = new Date().toISOString();\nlet text = '';\nlet pages = null;\nlet method = 'none';\nconst errors = [];\nconst warnings = (meta.input_warnings || []).slice();\n\ntry {\n  if (meta.file_type === 'pdf') {\n    method = 'pdf_text_extraction';\n    if (cur.json.error) {\n      const em = typeof cur.json.error === 'string' ? cur.json.error : (cur.json.error.message || JSON.stringify(cur.json.error));\n      throw new Error('PDF extraction failed: ' + em);\n    }\n    text = typeof cur.json.text === 'string' ? cur.json.text : '';\n    pages = cur.json.numpages !== undefined ? cur.json.numpages : null;\n    if (!text.trim()) throw new Error('PDF has no extractable text layer (it may be scanned/image-only). OCR is not supported.');\n  } else if (meta.file_type === 'txt') {\n    method = 'utf8_decode';\n    const buf = await this.helpers.getBinaryDataBuffer(0, 'data');\n    text = buf.toString('utf8');\n    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);\n  } else if (meta.file_type === 'inline_text') {\n    method = 'inline_text';\n    text = meta.inline_text;\n  } else if (meta.file_type === 'unsupported') {\n    throw new Error('Unsupported file type (' + (meta.mime_type || meta.file_extension || 'unknown') + '). Upload a .txt or .pdf file.');\n  } else {\n    throw new Error('No document received. Send a multipart file field (e.g. \"document\") containing a TXT or PDF, or a \"document_text\" field.');\n  }\n} catch (e) {\n  errors.push(e.message);\n}\n\ntext = String(text || '').replace(/\\r\\n?/g, '\\n');\nconst trimmed = text.trim();\nif (errors.length === 0) {\n  if (!trimmed) {\n    errors.push('Document is empty after extraction.');\n  } else {\n    const bad = (text.match(/[\\uFFFD\\u0000-\\u0008\\u000E-\\u001F]/g) || []).length;\n    const ratio = bad / text.length;\n    if (ratio > 0.05) errors.push('Document appears unreadable/binary: ' + (ratio * 100).toFixed(1) + '% invalid characters.');\n    else if (bad > 0) warnings.push(bad + ' invalid characters detected in the extracted text.');\n  }\n}\nconst wordEstimate = trimmed ? trimmed.split(/\\s+/).length : 0;\nif (errors.length === 0 && wordEstimate < 30) warnings.push('Very short document (' + wordEstimate + ' words); analysis may be limited.');\n\nconst readable = errors.length === 0;\nconst duration = Date.now() - t0;\nconst finishedAt = new Date().toISOString();\nconst document = {\n  name: meta.file_name || 'unknown',\n  type: meta.file_type,\n  mime_type: meta.mime_type,\n  file_extension: meta.file_extension,\n  file_size: meta.file_size,\n  pages,\n  extraction_method: method,\n  char_count: text.length,\n  word_count_estimate: wordEstimate,\n  line_count: trimmed ? trimmed.split('\\n').length : 0,\n  synthetic: Boolean(meta.synthetic)\n};\n\nconst logEntry = {\n  execution_id: meta.execution_id,\n  run_id: meta.run_id,\n  test_mode: meta.test_mode,\n  task_id: 0,\n  tool_name: 'document_reader',\n  task_input: JSON.stringify({ file_name: meta.file_name, file_type: meta.file_type, mime_type: meta.mime_type }),\n  task_output: readable ? JSON.stringify(document) : '',\n  error_message: errors.join(' | '),\n  attempt: 1,\n  status: readable ? 'COMPLETED' : 'FAILED',\n  duration_ms: duration,\n  event_timestamp: finishedAt\n};\n\nreturn [{\n  json: {\n    run_id: meta.run_id,\n    execution_id: meta.execution_id,\n    source: meta.source,\n    test_case: meta.test_case,\n    goal: meta.goal,\n    mode: meta.mode,\n    test_mode: meta.test_mode,\n    document,\n    text: readable ? text : '',\n    readable,\n    reader: { status: readable ? 'COMPLETED' : 'FAILED', errors, warnings, started_at: startedAt, finished_at: finishedAt, duration_ms: duration },\n    tool_outputs: readable ? { document_reader: { document, warnings } } : {},\n    plan: null,\n    tasks: [],\n    errors: errors.map((m) => ({ task_id: 0, tool: 'document_reader', attempt: 1, message: m, timestamp: finishedAt })),\n    recovery_attempts: [],\n    audit_log: [logEntry],\n    max_attempts: 2,\n    max_steps: 12,\n    step_count: 0,\n    halted: !readable,\n    halt_reason: readable ? null : 'Document Reader failed: ' + errors.join(' | ')\n  }\n}];\n"
+      },
+      "id": "dcf15264-f0a2-48b1-b472-42ed8f255514",
+      "name": "Document Reader",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        304
+      ],
+      "notes": "TOOL 1 document_reader. Decodes TXT or takes PDF text, rejects empty/unreadable/unsupported files, returns text + metadata and initialises the agent state and audit log."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.readable }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "53b12d0d-83ed-4640-aa67-b42f16ee209a",
+      "name": "Document Readable?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1696,
+        304
+      ],
+      "notes": "Stops safely (straight to the report) when the document could not be read. No planning on empty input."
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User goal: {{ $json.goal }}\nAnalysis mode: {{ $json.mode }}\nDocument metadata: {{ JSON.stringify($json.document) }}\nReader warnings: {{ JSON.stringify($json.reader.warnings) }}\nDocument preview (first 2000 characters, for planning only):\n{{ $json.text.slice(0, 2000) }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the planning component of a Document Intelligence Agent. You never analyse the document yourself; you only produce an execution plan.\nAvailable tools (use these exact names, each at most once):\n- document_reader: extracts text and metadata from the uploaded file (already executed once so you can see metadata; include it as step 1).\n- text_analyzer: deterministic statistics (word/character/sentence counts), keywords, repeated terms, headings, sections, important sentences, entities, placeholders.\n- document_validator: checks extraction sufficiency, missing or empty sections, placeholders, truncation, and consistency of the analysis with the original text. Requires text_analyzer output.\n- report_generator: writes the grounded summary and the final JSON + Markdown report. Must be last.\nBreak the user goal into small executable tasks, choose the tool for each, order them by dependency, and give a short reason per task that references the goal or the document metadata.\nMode guidance: quick = fewer, broader tasks; standard = one task per tool; detailed = describe each task precisely.\nReturn only the structured JSON plan."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "5b1798c2-7d48-4b09-a0af-e46b4792fd49",
+      "name": "AI Planner",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1328,
+        144
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "notes": "LLM planner. INPUT: goal, mode, document metadata and a preview. OUTPUT: structured JSON plan {goal, interpretation, tasks[{id, task, tool, reason}]}. Errors continue to the plan validator, which falls back safely."
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {
+          "maxOutputTokens": 4000,
+          "temperature": 0.2
+        }
+      },
+      "id": "5401f0f5-7e8b-42de-a4f4-55494079a4ee",
+      "name": "Planner Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1344,
+        368
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "qwOHsNKWa1YFrtSn",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"goal\": {\n      \"type\": \"string\",\n      \"description\": \"The user goal restated concisely\"\n    },\n    \"interpretation\": {\n      \"type\": \"string\",\n      \"description\": \"How the goal maps to analysis work, given the document metadata\"\n    },\n    \"tasks\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"id\": {\n            \"type\": \"integer\"\n          },\n          \"task\": {\n            \"type\": \"string\"\n          },\n          \"tool\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"document_reader\",\n              \"text_analyzer\",\n              \"document_validator\",\n              \"report_generator\"\n            ]\n          },\n          \"reason\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"id\",\n          \"task\",\n          \"tool\",\n          \"reason\"\n        ]\n      }\n    }\n  },\n  \"required\": [\n    \"goal\",\n    \"interpretation\",\n    \"tasks\"\n  ]\n}"
+      },
+      "id": "73870161-92f3-42b9-99cd-11e06fa12f29",
+      "name": "Plan JSON Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1472,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT: Plan Validator (guards the AI planner output)\n// WHY: LLM plans can omit steps, invent tools or order them wrongly. Data is validated between components.\n// INPUT: AI Planner output ({output: {goal, interpretation, tasks[]}} or {error}) + agent state from Document Reader\n// OUTPUT: agent state with a validated, ordered plan; every task gets status PENDING (document_reader = COMPLETED, cached)\nconst state = JSON.parse(JSON.stringify($('Document Reader').first().json));\nconst raw = $input.first().json || {};\nconst now = new Date().toISOString();\nconst ORDER = ['document_reader', 'text_analyzer', 'document_validator', 'report_generator'];\nconst DEFAULT_DESC = {\n  document_reader: 'Read the document and extract its text and metadata',\n  text_analyzer: 'Compute statistics, keywords, headings, sections and important sentences',\n  document_validator: 'Validate extraction completeness, missing sections and analysis consistency',\n  report_generator: 'Summarise grounded findings and generate the final JSON and Markdown report'\n};\nconst corrections = [];\nlet source = 'ai_planner';\nlet plannerError = null;\nlet plan = raw.output;\nif (typeof plan === 'string') {\n  try { plan = JSON.parse(plan); } catch (e) { plan = null; }\n}\nif (raw.error) plannerError = typeof raw.error === 'string' ? raw.error : (raw.error.message || JSON.stringify(raw.error));\nif (!plan || !Array.isArray(plan.tasks) || plan.tasks.length === 0) {\n  corrections.push('AI planner returned no usable plan' + (plannerError ? ' (' + plannerError + ')' : '') + '; a deterministic fallback plan was used.');\n  source = 'fallback_plan';\n  plan = { goal: state.goal, interpretation: '', tasks: [] };\n}\n\nconst seen = new Set();\nlet tasks = [];\nplan.tasks.forEach((t) => {\n  const tool = String(t.tool || '').trim();\n  if (!ORDER.includes(tool)) {\n    corrections.push('Removed task \"' + (t.task || '?') + '\": unknown tool \"' + tool + '\".');\n    return;\n  }\n  if (seen.has(tool)) {\n    corrections.push('Merged duplicate step for tool \"' + tool + '\" (each tool runs once per plan).');\n    return;\n  }\n  seen.add(tool);\n  tasks.push({ task: String(t.task || DEFAULT_DESC[tool]), tool, reason: String(t.reason || ''), planned_by: 'ai_planner' });\n});\nORDER.forEach((tool) => {\n  if (!seen.has(tool)) {\n    corrections.push('Added mandatory step \"' + tool + '\" (required dependency for the goal).');\n    tasks.push({ task: DEFAULT_DESC[tool], tool, reason: 'Inserted by plan validator: mandatory dependency', planned_by: 'plan_validator' });\n  }\n});\nconst before = tasks.map((t) => t.tool).join('>');\ntasks.sort((a, b) => ORDER.indexOf(a.tool) - ORDER.indexOf(b.tool));\nif (tasks.map((t) => t.tool).join('>') !== before) corrections.push('Re-ordered steps to respect dependencies: ' + ORDER.join(' -> ') + '.');\n\ntasks = tasks.map((t, i) => {\n  const base = Object.assign({}, t, {\n    id: i + 1,\n    depends_on: i === 0 ? [] : [i],\n    status: 'PENDING',\n    attempts: 0,\n    status_history: ['PENDING'],\n    history: []\n  });\n  if (t.tool === 'document_reader') {\n    base.status = 'COMPLETED';\n    base.attempts = 1;\n    base.cached = true;\n    base.status_history.push('COMPLETED');\n    base.note = 'Executed once before planning (planner needed document metadata). Output reused; not re-run.';\n    base.duration_ms = state.reader.duration_ms;\n  }\n  return base;\n});\n\nstate.plan = {\n  goal: (plan.goal && String(plan.goal)) || state.goal,\n  interpretation: String(plan.interpretation || ''),\n  source,\n  planner_error: plannerError,\n  corrections,\n  tasks: tasks.map((t) => ({ id: t.id, task: t.task, tool: t.tool, depends_on: t.depends_on, reason: t.reason, planned_by: t.planned_by })),\n  raw_ai_plan: raw.output || null\n};\nstate.tasks = tasks;\nstate.audit_log.push({\n  execution_id: state.execution_id,\n  run_id: state.run_id,\n  test_mode: state.test_mode,\n  task_id: 0,\n  tool_name: 'ai_planner',\n  task_input: JSON.stringify({ goal: state.goal, mode: state.mode, document: state.document.name }).slice(0, 2000),\n  task_output: JSON.stringify(state.plan.tasks).slice(0, 4000),\n  error_message: plannerError ? plannerError : (corrections.length ? 'Plan corrections: ' + corrections.join(' ') : ''),\n  attempt: 1,\n  status: source === 'ai_planner' ? 'COMPLETED' : 'FAILED',\n  duration_ms: 0,\n  event_timestamp: now\n});\nif (plannerError) state.errors.push({ task_id: 0, tool: 'ai_planner', attempt: 1, message: plannerError, timestamp: now });\nreturn [{ json: state }];\n"
+      },
+      "id": "23632d39-5299-4fbc-bca3-6c18f34f72eb",
+      "name": "Validate Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        144
+      ],
+      "notes": "Guards the AI plan: removes unknown tools, merges duplicates, adds missing mandatory steps, enforces dependency order, marks every task PENDING (reader COMPLETED, cached). Logs all corrections."
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT: Task Executor (loop head of the execution engine)\n// WHY: Reads the validated plan and picks the next task to run, in order. Completed tasks are never re-run.\n// INPUT: agent state (from Validate Plan on first pass, from Record Task Result on every loop iteration)\n// OUTPUT: agent state with current task marked RUNNING and route = tool name, or route = 'finish'\nconst s = $input.first().json;\nconst now = new Date().toISOString();\ns.step_count = (s.step_count || 0) + 1;\nlet route = 'finish';\n\nif (s.step_count > s.max_steps && !s.halted) {\n  s.halted = true;\n  s.halt_reason = 'Safety guard: exceeded ' + s.max_steps + ' executor steps.';\n  s.errors.push({ task_id: null, tool: 'task_executor', attempt: null, message: s.halt_reason, timestamp: now });\n}\n\nif (!s.halted) {\n  const next = s.tasks.find((t) => t.status === 'PENDING' || t.status === 'RETRIED');\n  if (next && next.tool !== 'report_generator') {\n    next.attempts += 1;\n    next.status = 'RUNNING';\n    next.status_history.push('RUNNING');\n    next.started_at = now;\n    s.current_task_id = next.id;\n    route = next.tool;\n  } else {\n    s.current_task_id = next ? next.id : null;\n  }\n}\ns.route = route;\ns.task_status_snapshot = s.tasks.map((t) => ({ id: t.id, tool: t.tool, status: t.status, attempts: t.attempts }));\nreturn [{ json: s }];\n"
+      },
+      "id": "8a7d88a0-efd6-4716-8f35-32d37aa98519",
+      "name": "Task Executor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        320
+      ],
+      "notes": "Loop head. Picks the next PENDING or RETRIED task in plan order, marks it RUNNING, never re-runs COMPLETED tasks. Step guard (max_steps) prevents infinite loops. OUTPUT: route = tool name or finish."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "text_analyzer",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "text_analyzer"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "document_validator",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "document_validator"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "finish",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "finish"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "30157750-63a8-420c-b4ef-2c32ee708df5",
+      "name": "Tool Selection",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2080,
+        224
+      ],
+      "notes": "Dispatches the current task to its tool, or to the report when all tasks are done or execution halted."
+    },
+    {
+      "parameters": {
+        "jsCode": "// TOOL 2: TEXT ANALYZER (tool name: text_analyzer) - deterministic, no LLM\n// WHY: Statistics, keywords and structure must be exact and reproducible, so they are computed in code.\n// INPUT: agent state (uses state.text from document_reader, state.mode, state.test_mode, current task)\n// OUTPUT: state.last_result = { status SUCCESS|ERROR, output | error, duration_ms }\n// TEST HOOK: test_mode=fail_once throws a real error on attempt 1; fail_always throws on every attempt.\nconst s = $input.first().json;\nconst task = s.tasks.find((t) => t.id === s.current_task_id);\nconst t0 = Date.now();\nconst STOP = new Set(('a an and are as at be been but by can could did do does for from had has have he her his i if in into is it its may me might more most must my no not of on or our out over shall she should so some such than that the their them then there these they this those to too under up us was we were what when where which while who will with would you your also per via each other any all only about after before between both during within without was one two three use used using new').split(' '));\n\nconst analyze = (text, mode) => {\n  const lines = text.split('\\n');\n  const tokens = text.match(/[A-Za-z0-9][A-Za-z0-9'\\u2019.-]*[A-Za-z0-9]|[A-Za-z0-9]/g) || [];\n  const wordCount = tokens.length;\n  const sentences = text.split('\\n').map((l) => l.trim()).filter((l) => l.length > 0)\n    .reduce((acc, l) => acc.concat(l.split(/(?<=[.!?])\\s+(?=[A-Z0-9\"'(])/)), [])\n    .map((x) => x.trim()).filter((x) => x.length > 0);\n  const paragraphs = text.split(/\\n\\s*\\n/).map((p) => p.trim()).filter(Boolean);\n\n  const freq = {};\n  tokens.forEach((tk) => {\n    const w = tk.toLowerCase().replace(/['\\u2019]s$/, '').replace(/\\.$/, '');\n    if (w.length < 3 || STOP.has(w) || /^[0-9.,]+$/.test(w)) return;\n    freq[w] = (freq[w] || 0) + 1;\n  });\n  const ranked = Object.entries(freq).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));\n  const kwLimit = mode === 'quick' ? 8 : mode === 'detailed' ? 20 : 12;\n  const keywords = ranked.slice(0, kwLimit).map((e) => ({ term: e[0], count: e[1], density_pct: Number((e[1] / Math.max(wordCount, 1) * 100).toFixed(2)) }));\n  const repeated_terms = ranked.filter((e) => e[1] >= 3).slice(0, 30).map((e) => ({ term: e[0], count: e[1] }));\n\n  const lw = tokens.map((t) => t.toLowerCase());\n  const bi = {};\n  for (let i = 0; i < lw.length - 1; i++) {\n    const a = lw[i];\n    const b = lw[i + 1];\n    if (STOP.has(a) || STOP.has(b) || a.length < 3 || b.length < 3 || /^[0-9.,]+$/.test(a) || /^[0-9.,]+$/.test(b)) continue;\n    const k = a + ' ' + b;\n    bi[k] = (bi[k] || 0) + 1;\n  }\n  const repeated_phrases = Object.entries(bi).filter((e) => e[1] >= 2).sort((a, b) => b[1] - a[1]).slice(0, 10).map((e) => ({ phrase: e[0], count: e[1] }));\n\n  const headings = [];\n  lines.forEach((rawLine, idx) => {\n    const l = rawLine.trim();\n    if (!l || l.length > 80) return;\n    const wc = l.split(/\\s+/).length;\n    const prevBlank = idx === 0 || !lines[idx - 1].trim();\n    const nextHasText = (lines[idx + 1] || '').trim().length > 0;\n    let kind = null;\n    if (/^#{1,6}\\s+\\S/.test(l)) kind = 'markdown';\n    else if (/^\\d+(\\.\\d+)*[.)]?\\s+[A-Z][^.!?]*$/.test(l) && wc <= 6) kind = 'numbered';\n    else if (/^[A-Z0-9][A-Z0-9 &\\/,:'()-]{2,}$/.test(l) && /[A-Z]{2}/.test(l) && wc <= 10) kind = 'all_caps';\n    else if (/:$/.test(l) && wc <= 8) kind = 'colon';\n    else if (wc <= 6 && /^[A-Z]/.test(l) && !/[.!?,;:]$/.test(l) && prevBlank && nextHasText) kind = 'short_title_line';\n    // Empty-section heading: short Title Case line with nothing under it, only after the first real heading (so the document title is not counted).\n    else if (wc <= 4 && headings.length > 0 && prevBlank && !nextHasText && !/[.!?,;:]$/.test(l) && l.split(/\\s+/).every((w) => /^[A-Z0-9&]/.test(w))) kind = 'short_title_line';\n    if (kind) headings.push({ line: idx + 1, text: l.replace(/^#+\\s*/, '').replace(/:$/, ''), kind });\n  });\n  const sections = headings.map((h, i) => {\n    const end = i + 1 < headings.length ? headings[i + 1].line - 1 : lines.length;\n    const body = lines.slice(h.line, end).join(' ').trim();\n    return { heading: h.text, start_line: h.line, word_count: body ? body.split(/\\s+/).length : 0, empty: !body };\n  });\n\n  const headingSet = new Set(headings.map((h) => h.text));\n  const kwMap = new Map(keywords.map((k) => [k.term, k.count]));\n  const CUE = /\\b(important|key|must|should|critical|result|results|increase|increased|decrease|reduced|improve|improved|improvement|risk|risks|recommend|recommendation|deadline|total|budget|conclusion|goal|target|objective|require|required|expected|approval)\\b/i;\n  const candidates = sentences.filter((x) => x.split(/\\s+/).length >= 6 && !headingSet.has(x));\n  const scored = candidates.map((sentence, index) => {\n    const ws = sentence.toLowerCase().match(/[a-z0-9'-]+/g) || [];\n    let score = 0;\n    ws.forEach((w) => { if (kwMap.has(w)) score += kwMap.get(w); });\n    score = score / Math.sqrt(Math.max(ws.length, 1));\n    if (/\\d/.test(sentence)) score += 1.5;\n    if (CUE.test(sentence)) score += 1.5;\n    return { sentence, score: Number(score.toFixed(2)), index };\n  });\n  const topN = mode === 'quick' ? 3 : mode === 'detailed' ? 8 : 5;\n  const important_sentences = scored.slice().sort((a, b) => b.score - a.score).slice(0, topN).sort((a, b) => a.index - b.index).map((x) => ({ sentence: x.sentence, score: x.score }));\n\n  const uniq = (arr) => Array.from(new Set(arr.map((x) => x.trim())));\n  const MONTHS = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*';\n  const dateRe = new RegExp('\\\\b(?:\\\\d{1,2}\\\\s+' + MONTHS + '\\\\s+\\\\d{4}|' + MONTHS + '\\\\s+\\\\d{1,2},?\\\\s+\\\\d{4}|' + MONTHS + '\\\\s+\\\\d{4}|\\\\d{4}-\\\\d{2}-\\\\d{2}|\\\\d{1,2}/\\\\d{1,2}/\\\\d{2,4}|Q[1-4]\\\\s?\\\\d{4})\\\\b', 'g');\n  const extracted_entities = {\n    percentages: uniq(text.match(/\\b\\d+(?:\\.\\d+)?\\s?%/g) || []),\n    monetary_values: uniq(text.match(/[$\\u20AC\\u00A3]\\s?\\d[\\d,]*(?:\\.\\d+)?(?:\\s?(?:million|billion|thousand|k|m|bn)\\b)?(?:\\s+per\\s+\\w+)?/gi) || []),\n    dates: uniq(text.match(dateRe) || []),\n    emails: uniq(text.match(/[\\w.+-]+@[\\w-]+\\.[\\w.-]+[A-Za-z]/g) || []),\n    urls: uniq(text.match(/https?:\\/\\/[^\\s)]+/g) || [])\n  };\n\n  const placeholders = [];\n  const phRe = /\\b(TBD|TBC|TODO|N\\/A|to be (?:confirmed|determined|decided))\\b|\\[[^\\]]{2,40}\\]|\\?{2,}|\\bX{2,}\\b/gi;\n  lines.forEach((l, idx) => {\n    const m = l.match(phRe);\n    if (m) m.forEach((match) => placeholders.push({ line: idx + 1, match, context: l.trim().slice(0, 140) }));\n  });\n\n  return {\n    statistics: {\n      word_count: wordCount,\n      character_count: text.length,\n      character_count_no_spaces: text.replace(/\\s/g, '').length,\n      sentence_count: sentences.length,\n      paragraph_count: paragraphs.length,\n      line_count: lines.length,\n      unique_terms: Object.keys(freq).length,\n      avg_words_per_sentence: Number((wordCount / Math.max(sentences.length, 1)).toFixed(1)),\n      estimated_reading_time_min: Number((wordCount / 200).toFixed(1))\n    },\n    keywords,\n    repeated_terms,\n    repeated_phrases,\n    headings,\n    sections,\n    important_sentences,\n    extracted_entities,\n    placeholders\n  };\n};\n\nconst result = {\n  task_id: task.id,\n  tool: 'text_analyzer',\n  attempt: task.attempts,\n  input_summary: { source: 'document_reader.text', char_count: (s.text || '').length, mode: s.mode }\n};\ntry {\n  if (s.test_mode === 'fail_always' || (s.test_mode === 'fail_once' && task.attempts === 1)) {\n    throw new Error('INJECTED_TEST_FAILURE: text_analyzer raised a deliberate error on attempt ' + task.attempts + ' (test_mode=' + s.test_mode + ').');\n  }\n  if (!s.text || !s.text.trim()) throw new Error('No document text available from document_reader.');\n  result.output = analyze(s.text, s.mode);\n  result.status = 'SUCCESS';\n} catch (e) {\n  result.status = 'ERROR';\n  result.error = e.message;\n}\nresult.duration_ms = Date.now() - t0;\ns.last_result = result;\nreturn [{ json: s }];\n"
+      },
+      "id": "b5112b5a-9836-4d00-a40a-61a52770c1bf",
+      "name": "Text Analyzer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2304,
+        144
+      ],
+      "notes": "TOOL 2 text_analyzer (deterministic). Word/char/sentence counts, keywords, repeated terms, headings, sections, important sentences, entities, placeholders. TEST HOOK: test_mode fail_once/fail_always raises a real error."
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT: Result Recorder + Error Recovery\n// WHY: Detects failures, captures the error, schedules exactly one retry, verifies recovered output, or stops safely.\n// INPUT: agent state with last_result from a tool\n// OUTPUT: agent state with updated task status (COMPLETED | RETRIED | FAILED), errors, recovery_attempts, audit_log; loops back to Task Executor\nconst s = $input.first().json;\nconst r = s.last_result;\nconst now = new Date().toISOString();\nconst t = s.tasks.find((x) => x.id === r.task_id);\n\nconst verify = (tool, out) => {\n  const issues = [];\n  if (!out || typeof out !== 'object') return ['output is empty'];\n  if (tool === 'text_analyzer') {\n    if (!out.statistics || !(out.statistics.word_count > 0)) issues.push('word_count missing or zero');\n    if (!Array.isArray(out.keywords)) issues.push('keywords is not an array');\n    if (!Array.isArray(out.headings)) issues.push('headings is not an array');\n  }\n  if (tool === 'document_validator') {\n    if (!['PASS', 'PASS_WITH_WARNINGS', 'FAIL'].includes(out.status)) issues.push('invalid validation status');\n    if (!Array.isArray(out.checks) || out.checks.length === 0) issues.push('no checks executed');\n  }\n  return issues;\n};\n\nconst issues = r.status === 'SUCCESS' ? verify(r.tool, r.output) : [];\nconst ok = r.status === 'SUCCESS' && issues.length === 0;\nconst errorMsg = ok ? '' : (r.status === 'SUCCESS' ? 'Output verification failed: ' + issues.join('; ') : r.error);\nconst openRecovery = s.recovery_attempts.find((x) => x.task_id === t.id && x.outcome === 'PENDING');\nlet attemptStatus;\n\nif (ok) {\n  t.status = 'COMPLETED';\n  attemptStatus = 'COMPLETED';\n  s.tool_outputs[r.tool] = r.output;\n  if (openRecovery) {\n    openRecovery.outcome = 'RECOVERED';\n    openRecovery.verified = true;\n    openRecovery.verification = 'Retry output passed schema verification for ' + r.tool + '.';\n    openRecovery.resolved_at = now;\n  }\n} else {\n  attemptStatus = 'FAILED';\n  s.errors.push({ task_id: t.id, tool: r.tool, attempt: t.attempts, message: errorMsg, timestamp: now });\n  if (openRecovery) {\n    openRecovery.outcome = 'FAILED';\n    openRecovery.verified = false;\n    openRecovery.resolved_at = now;\n  }\n  if (t.attempts < s.max_attempts) {\n    t.status = 'RETRIED';\n    s.recovery_attempts.push({ task_id: t.id, tool: r.tool, failed_attempt: t.attempts, error: errorMsg, action: 'retry', retry_attempt: t.attempts + 1, outcome: 'PENDING', scheduled_at: now });\n  } else {\n    t.status = 'FAILED';\n    s.halted = true;\n    s.halt_reason = 'Task ' + t.id + ' (' + r.tool + ') failed after ' + t.attempts + ' attempt(s): ' + errorMsg + '. Execution stopped safely; dependent tasks were not run.';\n  }\n}\nif (attemptStatus === 'FAILED') t.status_history.push('FAILED');\nif (t.status !== 'FAILED') t.status_history.push(t.status);\n\nconst outputSummary = ok ? JSON.stringify(r.output).slice(0, 4000) : '';\nt.history.push({ attempt: t.attempts, status: attemptStatus, started_at: t.started_at, finished_at: now, duration_ms: r.duration_ms, input: r.input_summary, error: errorMsg || null });\nt.duration_ms = (t.duration_ms || 0) + (r.duration_ms || 0);\ns.audit_log.push({\n  execution_id: s.execution_id,\n  run_id: s.run_id,\n  test_mode: s.test_mode,\n  task_id: t.id,\n  tool_name: r.tool,\n  task_input: JSON.stringify(r.input_summary).slice(0, 2000),\n  task_output: outputSummary,\n  error_message: errorMsg || '',\n  attempt: t.attempts,\n  status: attemptStatus === 'FAILED' && t.status === 'RETRIED' ? 'FAILED (retry scheduled)' : attemptStatus,\n  duration_ms: r.duration_ms || 0,\n  event_timestamp: now\n});\ndelete s.last_result;\nreturn [{ json: s }];\n"
+      },
+      "id": "0d3fce49-7cef-421a-9866-7bbf11702c9c",
+      "name": "Record Task Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2528,
+        336
+      ],
+      "notes": "ERROR RECOVERY. Verifies tool output schema; on failure captures the error, marks FAILED then RETRIED (max 1 retry); on second failure halts safely. Appends audit-log entries and loops back to the Task Executor."
+    },
+    {
+      "parameters": {
+        "jsCode": "// TOOL 3: DOCUMENT VALIDATOR (tool name: document_validator) - deterministic, no LLM\n// WHY: Checks that extraction is sufficient and that the analysis is consistent with the original text before reporting.\n// INPUT: agent state (state.text, state.document from document_reader, state.tool_outputs.text_analyzer)\n// OUTPUT: state.last_result with { status PASS|PASS_WITH_WARNINGS|FAIL, checks[], warnings[], missing_sections[] ... }\nconst s = $input.first().json;\nconst task = s.tasks.find((t) => t.id === s.current_task_id);\nconst t0 = Date.now();\nconst result = { task_id: task.id, tool: 'document_validator', attempt: task.attempts, input_summary: { uses: ['document_reader.text', 'document_reader.document', 'text_analyzer'] } };\n\ntry {\n  const a = (s.tool_outputs || {}).text_analyzer;\n  if (!a) throw new Error('Dependency missing: text_analyzer output is not available.');\n  const text = s.text || '';\n  const lower = text.toLowerCase();\n  const norm = (x) => String(x).toLowerCase().replace(/\\s+/g, ' ').trim();\n  const normText = norm(text);\n  const checks = [];\n  const warnings = [];\n  const add = (name, passed, severity, detail) => {\n    checks.push({ name, passed, severity, detail });\n    if (!passed) warnings.push(detail);\n  };\n\n  const wc = a.statistics.word_count;\n  add('content_sufficient', wc >= 50, wc < 20 ? 'error' : 'warning', wc >= 50 ? 'Document has ' + wc + ' words (minimum 50).' : 'Only ' + wc + ' words extracted; content may be insufficient for reliable analysis.');\n\n  const readerChars = s.document.char_count;\n  add('char_count_consistent', readerChars === a.statistics.character_count, 'error', 'Reader characters=' + readerChars + ', analyzer characters=' + a.statistics.character_count + '.');\n\n  const recount = text.trim().split(/\\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;\n  const diff = Math.abs(recount - wc) / Math.max(recount, 1);\n  add('word_count_cross_check', diff <= 0.05, 'warning', 'Independent whitespace recount=' + recount + ', analyzer=' + wc + ' (' + (diff * 100).toFixed(1) + '% difference, tolerance 5%).');\n\n  const missingKw = a.keywords.filter((k) => !lower.includes(k.term)).map((k) => k.term);\n  add('keywords_grounded', missingKw.length === 0, 'error', missingKw.length ? 'Keywords not found in source text: ' + missingKw.join(', ') : 'All ' + a.keywords.length + ' keywords occur in the source text.');\n\n  const ungrounded = a.important_sentences.filter((x) => !normText.includes(norm(x.sentence)));\n  add('important_sentences_grounded', ungrounded.length === 0, 'error', ungrounded.length ? ungrounded.length + ' important sentences are not verbatim in the source.' : 'All ' + a.important_sentences.length + ' important sentences are verbatim from the source.');\n\n  add('structure_detected', a.headings.length >= 2, 'warning', a.headings.length >= 2 ? a.headings.length + ' headings detected.' : 'Fewer than 2 headings detected; document structure is unclear.');\n\n  const emptySections = a.sections.filter((x) => x.empty).map((x) => x.heading);\n  add('no_empty_sections', emptySections.length === 0, 'warning', emptySections.length ? 'Sections with a heading but no content: ' + emptySections.join(', ') : 'No empty sections.');\n\n  const EXPECTED = [\n    { section: 'Summary / Overview', patterns: ['summary', 'overview', 'abstract'] },\n    { section: 'Introduction / Background', patterns: ['introduction', 'background', 'purpose', 'context'] },\n    { section: 'Methodology / Approach', patterns: ['method', 'approach', 'process'] },\n    { section: 'Results / Findings', patterns: ['result', 'finding', 'analysis', 'outcome'] },\n    { section: 'Conclusion', patterns: ['conclusion', 'closing'] },\n    { section: 'Recommendations / Next steps', patterns: ['recommendation', 'next step', 'action item'] }\n  ];\n  const headingTexts = a.headings.map((h) => h.text.toLowerCase());\n  const found = [];\n  const missing = [];\n  EXPECTED.forEach((e) => {\n    const hit = headingTexts.find((h) => e.patterns.some((p) => h.includes(p)));\n    if (hit) found.push({ expected: e.section, matched_heading: hit });\n    else missing.push(e.section);\n  });\n  add('expected_sections_present', missing.length === 0, 'warning', missing.length ? 'Expected report sections not found as headings (heuristic): ' + missing.join(', ') : 'All ' + EXPECTED.length + ' expected report sections found.');\n\n  add('no_placeholders', a.placeholders.length === 0, 'warning', a.placeholders.length ? a.placeholders.length + ' placeholder(s) indicate incomplete information: ' + a.placeholders.map((p) => '\"' + p.match + '\" (line ' + p.line + ')').join(', ') : 'No placeholder text (TBD, TODO, [..]) found.');\n\n  const lastLine = text.trim().split('\\n').pop().trim();\n  const truncated = !/[.!?)\"'\\u201D:]$/.test(lastLine) && lastLine.split(/\\s+/).length > 6;\n  add('ending_complete', !truncated, 'warning', truncated ? 'Document may be truncated: the final line ends mid-sentence (\"...' + lastLine.slice(-70) + '\").' : 'Document ends with a complete sentence.');\n\n  if (s.document.type === 'pdf' && s.document.pages) {\n    const wpp = wc / s.document.pages;\n    add('pdf_extraction_density', wpp >= 30, 'warning', 'Extracted ' + wpp.toFixed(0) + ' words per page across ' + s.document.pages + ' page(s)' + (wpp < 30 ? '; some pages may be image-only.' : '.'));\n  }\n\n  const errorFails = checks.filter((c) => !c.passed && c.severity === 'error').length;\n  const status = errorFails ? 'FAIL' : (warnings.length ? 'PASS_WITH_WARNINGS' : 'PASS');\n  result.output = {\n    status,\n    score: checks.filter((c) => c.passed).length + '/' + checks.length,\n    checks,\n    warnings,\n    found_sections: found,\n    missing_sections: missing,\n    empty_sections: emptySections,\n    placeholders: a.placeholders,\n    possibly_truncated: truncated\n  };\n  result.status = 'SUCCESS';\n} catch (e) {\n  result.status = 'ERROR';\n  result.error = e.message;\n}\nresult.duration_ms = Date.now() - t0;\ns.last_result = result;\nreturn [{ json: s }];\n"
+      },
+      "id": "100f6809-a515-45e4-9972-32bcdadd9db9",
+      "name": "Document Validator",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2304,
+        336
+      ],
+      "notes": "TOOL 3 document_validator (deterministic). Checks sufficiency, missing/empty sections, placeholders, truncation, and recomputes stats to confirm the analysis matches the original text. OUTPUT: PASS / PASS_WITH_WARNINGS / FAIL."
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT: Report Input Preparer\n// WHY: Single entry into reporting for success, safe-stop and unreadable-document paths; decides whether the AI summary may run.\n// INPUT: agent state (from Tool Selection 'finish' or from Document Readable? false)\n// OUTPUT: agent state + analysis_ok flag + summary_context (bounded excerpt and deterministic facts for the summariser)\nconst s = $input.first().json;\ns.tasks = s.tasks || [];\ns.tool_outputs = s.tool_outputs || {};\nconst a = s.tool_outputs.text_analyzer;\nconst v = s.tool_outputs.document_validator;\ns.analysis_ok = Boolean(s.readable && !s.halted && a && v);\nconst reportTask = s.tasks.find((t) => t.tool === 'report_generator');\nif (reportTask && s.analysis_ok) {\n  reportTask.attempts = 1;\n  reportTask.status = 'RUNNING';\n  reportTask.status_history.push('RUNNING');\n  reportTask.started_at = new Date().toISOString();\n}\nif (s.analysis_ok) {\n  const LIMIT = 15000;\n  s.summary_context = {\n    text_excerpt: s.text.slice(0, LIMIT),\n    truncated_for_llm: s.text.length > LIMIT,\n    keywords: a.keywords.map((k) => k.term).join(', '),\n    headings: a.headings.map((h) => h.text).join(' | ') || 'none detected',\n    missing_sections: v.missing_sections.join(', ') || 'none',\n    placeholders: a.placeholders.map((p) => p.match).join(', ') || 'none'\n  };\n}\nreturn [{ json: s }];\n"
+      },
+      "id": "9a754586-f33e-4c2c-ab34-9a7ce0564e0d",
+      "name": "Prepare Report Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2384,
+        352
+      ],
+      "notes": "Single entry into reporting (success, safe stop, or unreadable document). Sets analysis_ok and builds a bounded, grounded context for the AI summariser."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.analysis_ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f0e699d0-0817-46a6-ab16-6bbe04c67369",
+      "name": "Analysis Succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2608,
+        352
+      ],
+      "notes": "Only calls the AI summariser when all tools completed. Failed runs go straight to an honest error report."
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User goal: {{ $json.goal }}\nAnalysis mode: {{ $json.mode }}\nDocument: {{ $json.document.name }} ({{ $json.document.type }})\nDeterministic findings from tools:\n- Keywords: {{ $json.summary_context.keywords }}\n- Headings detected: {{ $json.summary_context.headings }}\n- Missing expected sections (heuristic): {{ $json.summary_context.missing_sections }}\n- Placeholders found: {{ $json.summary_context.placeholders }}\n- Text truncated for this prompt: {{ $json.summary_context.truncated_for_llm }}\n\nDOCUMENT TEXT:\n{{ $json.summary_context.text_excerpt }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the report-writing step of a Document Intelligence Agent. Use ONLY the document text provided. Never invent facts, numbers, names or dates.\nsummary: 3-5 sentences describing what the document actually says.\nkey_information: up to 8 important facts. Each evidence_quote MUST be copied verbatim from the document (an exact contiguous phrase of 8+ characters). Items without an exact quote will be discarded.\nnot_found_in_document: things the user goal asks for that the document does not contain (for example missing conclusions, owners, dates, budgets). Use the deterministic findings for missing sections and placeholders.\ngoal_coverage: one sentence on how fully the document allows the goal to be answered."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "ada735e5-7217-4ebb-a894-19328b4a5d6f",
+      "name": "AI Grounded Summarizer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2832,
+        224
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "notes": "LLM step of report_generator. Writes the summary and key information, each with a verbatim evidence quote, and lists goal items NOT found. Quotes are verified against the text later."
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {
+          "maxOutputTokens": 4096,
+          "temperature": 0.1
+        }
+      },
+      "id": "00072294-feff-4617-8dda-58c29b9f71ef",
+      "name": "Summary Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2848,
+        448
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "VGpv5emaZhD5CgbN",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"summary\": {\n      \"type\": \"string\"\n    },\n    \"key_information\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"item\": {\n            \"type\": \"string\"\n          },\n          \"evidence_quote\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"item\",\n          \"evidence_quote\"\n        ]\n      }\n    },\n    \"not_found_in_document\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"goal_coverage\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"summary\",\n    \"key_information\",\n    \"not_found_in_document\",\n    \"goal_coverage\"\n  ]\n}"
+      },
+      "id": "012860ba-3327-45e5-aab3-7cf0888b1eac",
+      "name": "Summary JSON Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2976,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Re-attach the AI summariser result (or its error) to the agent state from Prepare Report Input.\nconst s = JSON.parse(JSON.stringify($('Prepare Report Input').first().json));\nconst r = $input.first().json || {};\nlet out = r.output;\nif (typeof out === 'string') { try { out = JSON.parse(out); } catch (e) { out = null; } }\ns.output = out && typeof out === 'object' ? out : null;\ns.error = r.error ? (typeof r.error === 'string' ? r.error : (r.error.message || JSON.stringify(r.error))) : (s.output ? null : 'AI summariser returned no structured output');\nreturn [{ json: s }];"
+      },
+      "id": "60b78b40-bdd4-4f58-9e68-f917f91064d7",
+      "name": "Attach AI Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3184,
+        224
+      ],
+      "notes": "Re-joins the summariser output (or its error) to the agent state."
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT: Final Report Generator (tool name: report_generator)\n// WHY: Produces the structured JSON report and a human-readable Markdown report, separating verified facts from missing information.\n// INPUT: agent state (+ AI summariser output under 'output' when analysis succeeded)\n// OUTPUT: { final_status, report (JSON), markdown_report, audit_log[] }\nconst s = $input.first().json;\nconst now = new Date().toISOString();\nconst LF = String.fromCharCode(10);\nconst tasks = s.tasks || [];\nconst outputs = s.tool_outputs || {};\nconst a = outputs.text_analyzer || null;\nconst v = outputs.document_validator || null;\nconst errors = (s.errors || []).slice();\nconst audit = (s.audit_log || []).slice();\nconst reportTask = tasks.find((t) => t.tool === 'report_generator');\nconst warnings = [].concat((s.reader && s.reader.warnings) || []);\nconst normalize = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9%$]+/g, ' ').trim();\n\nlet summary = null;\nlet summarizerStatus = 'NOT_RUN';\nconst keyInfo = [];\nconst unverified = [];\nlet notFound = [];\nlet goalCoverage = null;\nif (s.analysis_ok) {\n  const llm = s.output && typeof s.output === 'object' ? s.output : null;\n  if (llm && !s.error) {\n    summarizerStatus = 'COMPLETED';\n    summary = llm.summary || null;\n    goalCoverage = llm.goal_coverage || null;\n    const normText = normalize(s.text);\n    (llm.key_information || []).forEach((k) => {\n      const q = normalize(k.evidence_quote);\n      const item = { item: k.item, evidence_quote: k.evidence_quote };\n      if (q.length >= 8 && normText.includes(q)) keyInfo.push(Object.assign(item, { evidence_verified: true }));\n      else unverified.push(Object.assign(item, { evidence_verified: false }));\n    });\n    notFound = llm.not_found_in_document || [];\n    if (unverified.length) warnings.push(unverified.length + ' AI-extracted item(s) had no verbatim supporting quote in the document and were excluded from findings.');\n  } else {\n    summarizerStatus = 'FAILED';\n    const em = s.error ? (typeof s.error === 'string' ? s.error : (s.error.message || JSON.stringify(s.error))) : 'empty response';\n    errors.push({ task_id: reportTask ? reportTask.id : null, tool: 'report_generator', attempt: 1, message: 'AI summariser failed: ' + em + '. Report built from deterministic tool outputs only.', timestamp: now });\n    warnings.push('AI summary unavailable; report contains deterministic results only.');\n  }\n}\n\nif (reportTask) {\n  if (s.analysis_ok) {\n    reportTask.status = 'COMPLETED';\n    reportTask.status_history.push('COMPLETED');\n    reportTask.finished_at = now;\n  } else {\n    reportTask.status = 'NOT_EXECUTED';\n    reportTask.note = 'Full report generation skipped because execution halted; an error report was produced instead.';\n  }\n}\ntasks.forEach((t) => {\n  if (t.status === 'PENDING' || t.status === 'RETRIED') {\n    t.status = 'NOT_EXECUTED';\n    t.note = 'Not run because execution stopped safely before this task.';\n  }\n});\n\nif (v) warnings.push.apply(warnings, v.warnings || []);\nlet finalStatus;\nif (!s.readable) finalStatus = 'FAILED';\nelse if (s.halted) finalStatus = 'FAILED';\nelse if ((v && v.status === 'FAIL') || summarizerStatus === 'FAILED') finalStatus = 'COMPLETED_WITH_ERRORS';\nelse if (warnings.length) finalStatus = 'COMPLETED_WITH_WARNINGS';\nelse finalStatus = 'COMPLETED';\n\naudit.push({\n  execution_id: s.execution_id,\n  run_id: s.run_id,\n  test_mode: s.test_mode,\n  task_id: reportTask ? reportTask.id : 0,\n  tool_name: 'report_generator',\n  task_input: JSON.stringify({ analysis_ok: Boolean(s.analysis_ok), summarizer: summarizerStatus }),\n  task_output: JSON.stringify({ final_status: finalStatus, verified_items: keyInfo.length, excluded_items: unverified.length }),\n  error_message: s.halted || !s.readable ? (s.halt_reason || '') : (summarizerStatus === 'FAILED' ? 'AI summariser failed' : ''),\n  attempt: 1,\n  status: s.analysis_ok ? 'COMPLETED' : 'NOT_EXECUTED (error report produced)',\n  duration_ms: 0,\n  event_timestamp: now\n});\n\nconst toolsUsed = Array.from(new Set(tasks.filter((t) => t.attempts > 0).map((t) => t.tool)));\nif (s.plan && s.plan.source === 'ai_planner') toolsUsed.unshift('ai_planner');\nif (summarizerStatus !== 'NOT_RUN') toolsUsed.push('ai_summarizer');\nif (!tasks.length) toolsUsed.push('document_reader');\n\nconst report = {\n  report_version: '1.0',\n  run_id: s.run_id,\n  execution_id: s.execution_id,\n  generated_at: now,\n  test_case: s.test_case,\n  test_mode: s.test_mode,\n  original_goal: s.goal,\n  analysis_mode: s.mode,\n  document: s.document,\n  execution_plan: s.plan,\n  task_status: tasks.map((t) => ({ id: t.id, task: t.task, tool: t.tool, status: t.status, attempts: t.attempts, status_history: t.status_history, duration_ms: t.duration_ms || 0, note: t.note || null, history: t.history })),\n  tasks_completed: tasks.filter((t) => t.status === 'COMPLETED').map((t) => ({ id: t.id, task: t.task, tool: t.tool, attempts: t.attempts })),\n  tools_used: toolsUsed,\n  document_summary: summary || (s.analysis_ok ? 'Not available (AI summariser failed).' : 'Not available (execution halted before analysis).'),\n  statistics: a ? a.statistics : null,\n  keywords: a ? a.keywords : [],\n  extracted_information: {\n    verified_key_information: keyInfo,\n    excluded_unverified_ai_claims: unverified,\n    important_sentences: a ? a.important_sentences : [],\n    entities: a ? a.extracted_entities : null,\n    headings: a ? a.headings.map((h) => h.text) : [],\n    repeated_terms: a ? a.repeated_terms : [],\n    repeated_phrases: a ? a.repeated_phrases : []\n  },\n  missing_information: {\n    missing_sections: v ? v.missing_sections : [],\n    empty_sections: v ? v.empty_sections : [],\n    placeholders: v ? v.placeholders : [],\n    requested_but_not_found_in_document: notFound,\n    goal_coverage: goalCoverage,\n    warnings\n  },\n  validation: v,\n  errors,\n  recovery_attempts: s.recovery_attempts || [],\n  final_status: finalStatus,\n  halt_reason: s.halt_reason || null\n};\n\nconst md = [];\nconst list = (arr, fmt) => (arr && arr.length ? arr.map((x) => '- ' + fmt(x)) : ['- None']);\nmd.push('# Document Intelligence Report');\nmd.push('');\nmd.push('**Final status:** ' + finalStatus + '  ');\nmd.push('**Run:** ' + s.run_id + ' | **Execution:** ' + s.execution_id + ' | **Generated:** ' + now + '  ');\nmd.push('**Test case:** ' + s.test_case + ' | **Test mode:** ' + s.test_mode);\nmd.push('');\nmd.push('## 1. Original goal');\nmd.push(s.goal);\nmd.push('');\nmd.push('## 2. Document');\nmd.push('- Name: ' + (s.document ? s.document.name : 'unknown'));\nmd.push('- Type: ' + (s.document ? s.document.type + ' (' + (s.document.mime_type || 'n/a') + ')' : 'unknown'));\nmd.push('- Pages: ' + (s.document && s.document.pages ? s.document.pages : 'n/a') + ' | Extraction: ' + (s.document ? s.document.extraction_method : 'n/a'));\nmd.push('');\nmd.push('## 3. AI-generated execution plan');\nif (s.plan) {\n  md.push('Source: ' + s.plan.source + (s.plan.interpretation ? ' | Interpretation: ' + s.plan.interpretation : ''));\n  s.plan.tasks.forEach((t) => md.push(t.id + '. **' + t.tool + '**: ' + t.task + (t.reason ? ' _(' + t.reason + ')_' : '')));\n  if (s.plan.corrections.length) md.push('', 'Plan corrections by validator:', ...list(s.plan.corrections, (x) => x));\n} else md.push('- No plan (execution halted before planning).');\nmd.push('');\nmd.push('## 4. Tasks and status');\nmd.push('| ID | Tool | Status | Attempts | Status history | ms |');\nmd.push('|---|---|---|---|---|---|');\ntasks.forEach((t) => md.push('| ' + t.id + ' | ' + t.tool + ' | ' + t.status + ' | ' + t.attempts + ' | ' + t.status_history.join(' > ') + ' | ' + (t.duration_ms || 0) + ' |'));\nif (!tasks.length) md.push('| 0 | document_reader | ' + (s.readable ? 'COMPLETED' : 'FAILED') + ' | 1 | - | - |');\nmd.push('');\nmd.push('## 5. Tools used');\nmd.push(toolsUsed.join(', '));\nmd.push('');\nmd.push('## 6. Document summary');\nmd.push(report.document_summary);\nmd.push('');\nmd.push('## 7. Statistics');\nif (a) {\n  const st = a.statistics;\n  md.push('- Words: ' + st.word_count + ' | Characters: ' + st.character_count + ' (' + st.character_count_no_spaces + ' without spaces)');\n  md.push('- Sentences: ' + st.sentence_count + ' | Paragraphs: ' + st.paragraph_count + ' | Avg words/sentence: ' + st.avg_words_per_sentence + ' | Reading time: ' + st.estimated_reading_time_min + ' min');\n} else md.push('- Not computed.');\nmd.push('');\nmd.push('## 8. Important keywords');\nmd.push(a && a.keywords.length ? a.keywords.map((k) => k.term + ' (' + k.count + ')').join(', ') : 'None');\nmd.push('');\nmd.push('## 9. Extracted important information (found in the document)');\nmd.push('**Verified key information** (each backed by a verbatim quote):');\nmd.push(...list(keyInfo, (k) => k.item + ' - \"' + k.evidence_quote + '\"'));\nmd.push('', '**Important sentences** (deterministic ranking):');\nmd.push(...list(a ? a.important_sentences : [], (x) => x.sentence));\nif (a) {\n  const e = a.extracted_entities;\n  md.push('', '**Entities:** percentages: ' + (e.percentages.join(', ') || 'none') + ' | money: ' + (e.monetary_values.join(', ') || 'none') + ' | dates: ' + (e.dates.join(', ') || 'none') + ' | emails: ' + (e.emails.join(', ') || 'none'));\n}\nif (unverified.length) md.push('', '_Excluded ' + unverified.length + ' AI claim(s) without verbatim evidence._');\nmd.push('');\nmd.push('## 10. Missing information and warnings (NOT found in the document)');\nmd.push('**Missing sections:** ' + (v && v.missing_sections.length ? v.missing_sections.join(', ') : 'none'));\nmd.push('**Empty sections:** ' + (v && v.empty_sections.length ? v.empty_sections.join(', ') : 'none'));\nmd.push('**Placeholders:** ' + (v && v.placeholders.length ? v.placeholders.map((p) => p.match + ' (line ' + p.line + ')').join(', ') : 'none'));\nmd.push('**Requested by the goal but not in the document:**');\nmd.push(...list(notFound, (x) => x));\nmd.push('**Warnings:**');\nmd.push(...list(warnings, (x) => x));\nmd.push('');\nmd.push('## 11. Validation results');\nif (v) {\n  md.push('Status: **' + v.status + '** (' + v.score + ' checks passed)');\n  v.checks.forEach((c) => md.push('- [' + (c.passed ? 'PASS' : (c.severity === 'error' ? 'FAIL' : 'WARN')) + '] ' + c.name + ': ' + c.detail));\n} else md.push('- Validation not executed.');\nmd.push('');\nmd.push('## 12. Errors encountered');\nmd.push(...list(errors, (x) => 'Task ' + x.task_id + ' / ' + x.tool + ' / attempt ' + x.attempt + ': ' + x.message));\nmd.push('');\nmd.push('## 13. Recovery attempts');\nmd.push(...list(s.recovery_attempts || [], (x) => x.tool + ' (task ' + x.task_id + '): attempt ' + x.failed_attempt + ' failed -> retry attempt ' + x.retry_attempt + ' -> ' + x.outcome + (x.verified ? ' (output verified)' : '')));\nmd.push('');\nmd.push('## 14. Final execution status');\nmd.push('**' + finalStatus + '**' + (s.halt_reason ? ' - ' + s.halt_reason : ''));\n\nreturn [{ json: { final_status: finalStatus, report, markdown_report: md.join(LF), audit_log: audit } }];\n"
+      },
+      "id": "596fd87a-3910-4924-acf6-e75273ac2f50",
+      "name": "Final Report Generator",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3408,
+        352
+      ],
+      "notes": "Builds the 14-part structured JSON report and Markdown report. Keeps only AI claims with verified quotes; separates found facts from missing information; sets final status COMPLETED / COMPLETED_WITH_WARNINGS / FAILED."
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write the final Markdown report from this structured run report (JSON produced by the agent's tools):\n\n{{ JSON.stringify($json.report) }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the report-writing component of a Document Intelligence Agent. Turn the JSON run report into a clear, human-readable Markdown report.\nSTRICT RULES:\n- Use ONLY values present in the JSON. Never invent facts, numbers, names, dates or statuses.\n- Present as document facts only items from extracted_information.verified_key_information and extracted_information.important_sentences. Never present excluded_unverified_ai_claims as facts.\n- Copy numbers (word count, character count, keyword counts) exactly as given.\n- If a value is null or empty, write \"None\" or \"Not available\".\n- Never describe a task as completed unless its status in task_status is COMPLETED.\n- Output Markdown only, without code fences.\nSection content: section 4 is a numbered list with tool names; section 5 is a table (ID, task, tool, status, attempts, status history); section 6 lists every entry of tools_used; section 9 lists keywords with counts; section 11 covers missing/empty sections, placeholders, goal items not found and warnings; section 12 gives overall status, score and each check; section 15 states final_status exactly as given and the halt reason if any.\nUse exactly these headings in this order, with no extra text on the heading lines:\n# Document Intelligence Report\n## 1. Original User Goal\n## 2. Document Name and Type\n## 3. Document Summary\n## 4. AI-Generated Task Plan\n## 5. Tasks Completed\n## 6. Tools Used\n## 7. Total Word Count\n## 8. Character Count\n## 9. Important Keywords\n## 10. Extracted Facts\n## 11. Missing Information\n## 12. Validation Results\n## 13. Errors Encountered\n## 14. Recovery Attempts\n## 15. Final Execution Status"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "f7d65701-a015-477e-be47-d1b43b3aa0ec",
+      "name": "Gemini Report Writer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3632,
+        544
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "notes": "TOOL report_generator (LLM step). Gemini writes the 15-section Markdown report from the verified JSON report only. Retries 3x for rate limits; on failure the deterministic Markdown is used."
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {
+          "maxOutputTokens": 8192,
+          "temperature": 0.2
+        }
+      },
+      "id": "c5b3c763-fa60-49e4-b607-ec759b04f1ff",
+      "name": "Report Writer Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        3712,
+        768
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "VGpv5emaZhD5CgbN",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT: Report Output Validator\n// WHY: The Gemini Markdown must agree with the deterministic JSON report; otherwise the deterministic Markdown is used.\n// INPUT: Gemini Report Writer output ({text} or {error}) + Final Report Generator output\n// OUTPUT: { final_status, report, markdown_report, markdown_source, deterministic_markdown_report, audit_log[] }\nconst base = JSON.parse(JSON.stringify($('Final Report Generator').first().json));\nconst r = $input.first().json || {};\nconst now = new Date().toISOString();\nconst report = base.report;\nlet md = typeof r.text === 'string' ? r.text.trim() : '';\nconst FENCE = String.fromCharCode(96).repeat(3);\nif (md.startsWith(FENCE)) md = md.slice(md.indexOf(String.fromCharCode(10)) + 1);\nif (md.endsWith(FENCE)) md = md.slice(0, -3);\nmd = md.trim();\nconst err = r.error ? (typeof r.error === 'string' ? r.error : (r.error.message || JSON.stringify(r.error))) : null;\nconst issues = [];\nif (!err) {\n  if (!md) issues.push('empty Markdown output');\n  else {\n    if (!md.includes(base.final_status)) issues.push('final status \"' + base.final_status + '\" not stated');\n    const st = report.statistics;\n    const mdNum = md.replace(/(\\d),(?=\\d{3})/g, '$1');\n    if (st && !mdNum.includes(String(st.word_count))) issues.push('word count ' + st.word_count + ' not stated');\n    if (st && !mdNum.includes(String(st.character_count))) issues.push('character count ' + st.character_count + ' not stated');\n    if (!md.includes('## 15.')) issues.push('missing required sections');\n  }\n}\nconst ok = !err && issues.length === 0;\nconst problem = err ? 'Gemini report writer failed: ' + err : (issues.length ? 'Gemini Markdown rejected by validator: ' + issues.join('; ') : null);\nreport.report_writer = { engine: ok ? 'gemini' : 'deterministic_fallback', status: ok ? 'COMPLETED' : 'FAILED', error: problem };\nif (ok) {\n  report.tools_used.push('gemini_report_writer');\n  md = md.replace(/\\n+## 7\\./, '\\n- gemini_report_writer\\n\\n## 7.');\n}\nelse {\n  report.errors.push({ task_id: null, tool: 'gemini_report_writer', attempt: 1, message: problem + '. Deterministic Markdown report returned instead.', timestamp: now });\n  report.missing_information.warnings.push('Markdown written by deterministic fallback (Gemini report writer unavailable or rejected).');\n}\nbase.audit_log.push({\n  execution_id: report.execution_id,\n  run_id: report.run_id,\n  test_mode: report.test_mode,\n  task_id: 0,\n  tool_name: 'gemini_report_writer',\n  task_input: JSON.stringify({ final_status: base.final_status, report_keys: Object.keys(report).length }),\n  task_output: ok ? md.slice(0, 4000) : '',\n  error_message: problem || '',\n  attempt: 1,\n  status: ok ? 'COMPLETED' : 'FAILED (deterministic fallback used)',\n  duration_ms: 0,\n  event_timestamp: now\n});\nreturn [{ json: {\n  final_status: base.final_status,\n  report,\n  markdown_report: ok ? md : base.markdown_report,\n  markdown_source: ok ? 'gemini' : 'deterministic_fallback',\n  deterministic_markdown_report: base.markdown_report,\n  audit_log: base.audit_log\n} }];\n"
+      },
+      "id": "34d92b60-5667-483a-8f11-b27d8788411e",
+      "name": "Finalize Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3984,
+        544
+      ],
+      "notes": "Validates the Gemini Markdown against the JSON report (final status, word and character counts, all 15 sections). Falls back to the deterministic Markdown and records the error if it does not match."
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "audit_log",
+        "options": {}
+      },
+      "id": "ccc88eea-9dee-4921-92a9-c2f7854613f2",
+      "name": "Split Audit Log",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        3632,
+        352
+      ],
+      "notes": "One item per audit entry (execution ID, task ID, tool, input, output/error, attempt, status, timestamp)."
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "HzeeZrMXAqopNQgb",
+          "cachedResultName": "document_agent_execution_log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "execution_id": "={{ $json.execution_id }}",
+            "run_id": "={{ $json.run_id }}",
+            "test_mode": "={{ $json.test_mode }}",
+            "task_id": "={{ $json.task_id }}",
+            "tool_name": "={{ $json.tool_name }}",
+            "task_input": "={{ $json.task_input }}",
+            "task_output": "={{ $json.task_output }}",
+            "error_message": "={{ $json.error_message }}",
+            "attempt": "={{ $json.attempt }}",
+            "status": "={{ $json.status }}",
+            "duration_ms": "={{ $json.duration_ms }}",
+            "event_timestamp": "={{ $json.event_timestamp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "test_mode",
+              "displayName": "test_mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "task_id",
+              "displayName": "task_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tool_name",
+              "displayName": "tool_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "task_input",
+              "displayName": "task_input",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "task_output",
+              "displayName": "task_output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attempt",
+              "displayName": "attempt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duration_ms",
+              "displayName": "duration_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event_timestamp",
+              "displayName": "event_timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d442522b-b0d1-48bb-a2c0-bf3a7fed51f9",
+      "name": "Write Execution Log",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3856,
+        352
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "Persists the execution trace to the document_agent_execution_log data table. Continues on error so logging problems never hide the report."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Normalize Input').first().json.source }}",
+              "rightValue": "webhook",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ccffa505-b14b-456f-9e94-7a517af42aea",
+      "name": "From Webhook?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        4080,
+        352
+      ],
+      "executeOnce": true,
+      "notes": "Only webhook requests need an HTTP response; manual test runs end here with the report visible in Final Report Generator."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Finalize Report').first().json) }}",
+        "options": {
+          "responseCode": "={{ $('Finalize Report').first().json.final_status === 'FAILED' ? 422 : 200 }}"
+        }
+      },
+      "id": "4bf532dc-260b-4689-8345-5e4241bb59fa",
+      "name": "Return Report",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        4304,
+        352
+      ],
+      "notes": "Returns final_status, the JSON report, the Markdown report and the audit log. HTTP 422 when the run FAILED."
+    },
+    {
+      "parameters": {},
+      "id": "958d5124-57dd-45ce-91a9-c8c0c3f25730",
+      "name": "Run Test Case",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "TEST MODE entry. Click Execute workflow, then set test_case in Test Settings (A, B, C or D)."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "tc",
+              "name": "test_case",
+              "value": "={{ $json.test_case || 'C' }}",
+              "type": "string"
+            },
+            {
+              "id": "goal",
+              "name": "goal",
+              "value": "={{ $json.goal || 'Analyze this document, extract key information, identify important sections, calculate statistics, identify missing information, and generate a structured report.' }}",
+              "type": "string"
+            },
+            {
+              "id": "mode",
+              "name": "mode",
+              "value": "={{ $json.mode || 'standard' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b0bb737b-3b48-46b3-befb-c3ef60879a48",
+      "name": "Test Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        272,
+        128
+      ],
+      "notes": "Choose the test: A = normal synthetic report, B = missing sections/incomplete, C = text_analyzer fails on attempt 1 then recovers, D = fails twice then stops safely. OUTPUT: test_case, goal, mode."
+    },
+    {
+      "parameters": {
+        "jsCode": "// COMPONENT: Synthetic Test Document Generator (manual test mode only)\n// WHY: Gives reproducible, clearly-labelled SYNTHETIC documents for test cases A/B/C/D.\n// INPUT: test_case from 'Test Settings' (A = normal, B = missing sections, C = fail once then recover, D = fail twice -> safe stop)\n// OUTPUT: one item with goal/mode/test_mode + a TXT file in binary property 'data' (same shape as a webhook upload)\nconst cfg = $input.first().json;\nconst testCase = String(cfg.test_case || 'A').toUpperCase().trim();\nconst LF = String.fromCharCode(10);\n\nconst completeDoc = [\n  'SYNTHETIC TEST DOCUMENT - CREATED FOR AGENT TESTING ONLY - ALL NAMES AND FIGURES ARE FICTIONAL',\n  '',\n  'Project Atlas Q3 Operations Review',\n  '',\n  'Executive Summary',\n  'Project Atlas is a fictional warehouse automation programme used to test the Document Intelligence Agent. In Q3 2026 the programme reduced average order processing time from 42 minutes to 29 minutes, a 31% improvement. Total spend was $1.24 million against an approved budget of $1.30 million.',\n  '',\n  'Introduction',\n  'The purpose of Project Atlas is to automate picking and packing at the fictional Northgate warehouse. The programme started on 1 March 2026 and is planned to finish on 31 January 2027. This review covers the third quarter of operations.',\n  '',\n  'Methodology',\n  'The project team compared warehouse management system logs from Q2 2026 with logs from Q3 2026. Processing time was measured from order release to dispatch label creation. A sample of 18,400 orders was analysed, and outliers above 240 minutes were excluded.',\n  '',\n  'Results',\n  'Average processing time fell to 29 minutes. Picking accuracy improved from 97.1% to 99.2%. Robot uptime reached 96.5%, slightly below the 98% target. Overtime hours fell by 22% compared with Q2 2026.',\n  '',\n  'Risks',\n  'The main risk is robot uptime, which remains below target because of conveyor sensor faults. A second risk is the dependency on a single maintenance vendor. Both risks are tracked weekly by the operations team.',\n  '',\n  'Conclusion',\n  'Project Atlas met its processing time and accuracy goals for Q3 2026 and stayed within budget. Robot uptime is the only key metric that missed its target.',\n  '',\n  'Recommendations',\n  '1. Replace the conveyor sensors before the Q4 peak season.',\n  '2. Qualify a second maintenance vendor by 30 November 2026.',\n  '3. Extend automation to the returns area in Q1 2027.',\n  '',\n  'Contact',\n  'Programme owner: Jane Doe (fictional), jane.doe@example.com. Next review date: 15 January 2027.'\n].join(LF);\n\nconst incompleteDoc = [\n  'SYNTHETIC TEST DOCUMENT - CREATED FOR AGENT TESTING ONLY - INTENTIONALLY INCOMPLETE',\n  '',\n  'Project Borealis Vendor Assessment',\n  '',\n  'Overview',\n  'Project Borealis is a fictional evaluation of three logistics software vendors. The evaluation team reviewed product demos and pricing sheets during October 2026.',\n  '',\n  'Findings',\n  'Vendor A offered the lowest licence cost at $48,000 per year. Vendor B scored highest on usability. Vendor C pricing: TBD.',\n  'Budget owner: [TO BE CONFIRMED]',\n  '',\n  'Next Steps',\n  '',\n  'Approval',\n  'Final approval is expected from the steering committee once the security review and the reference calls with existing customers have been'\n].join(LF);\n\nconst cases = {\n  A: { doc: completeDoc, test_mode: 'off', file: 'synthetic_test_A_complete.txt', label: 'Test A - normal document analysis' },\n  B: { doc: incompleteDoc, test_mode: 'off', file: 'synthetic_test_B_incomplete.txt', label: 'Test B - missing sections / incomplete information' },\n  C: { doc: completeDoc, test_mode: 'fail_once', file: 'synthetic_test_C_failure_recovery.txt', label: 'Test C - deliberate tool failure followed by recovery' },\n  D: { doc: completeDoc, test_mode: 'fail_always', file: 'synthetic_test_D_unrecoverable.txt', label: 'Test D - failure on retry, safe stop' }\n};\nconst c = cases[testCase] || cases.A;\n\nreturn [{\n  json: {\n    goal: cfg.goal,\n    mode: cfg.mode || 'standard',\n    test_mode: c.test_mode,\n    test_case: (cases[testCase] ? testCase : 'A') + ': ' + c.label,\n    synthetic: true\n  },\n  binary: {\n    data: {\n      data: Buffer.from(c.doc, 'utf8').toString('base64'),\n      mimeType: 'text/plain',\n      fileName: c.file,\n      fileExtension: 'txt'\n    }\n  }\n}];\n"
+      },
+      "id": "4c1539da-29fa-4f58-9f3d-2156c0e67e46",
+      "name": "Synthetic Test Documents",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        128
+      ],
+      "notes": "Builds a clearly labelled SYNTHETIC .txt document for the selected test case and sets test_mode. OUTPUT: same shape as a real upload (binary data + goal/mode/test_mode)."
+    }
+  ],
+  "pinData": {
+    "Run Test Case": [
+      {
+        "json": {
+          "test_case": "A"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Document Upload Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Is PDF?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is PDF?": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Document Reader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Document Reader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document Reader": {
+      "main": [
+        [
+          {
+            "node": "Document Readable?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document Readable?": {
+      "main": [
+        [
+          {
+            "node": "AI Planner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Report Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Planner": {
+      "main": [
+        [
+          {
+            "node": "Validate Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planner Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Planner",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan JSON Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Planner",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Plan": {
+      "main": [
+        [
+          {
+            "node": "Task Executor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task Executor": {
+      "main": [
+        [
+          {
+            "node": "Tool Selection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool Selection": {
+      "main": [
+        [
+          {
+            "node": "Text Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Document Validator",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Report Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Analyzer": {
+      "main": [
+        [
+          {
+            "node": "Record Task Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Task Result": {
+      "main": [
+        [
+          {
+            "node": "Task Executor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document Validator": {
+      "main": [
+        [
+          {
+            "node": "Record Task Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Report Input": {
+      "main": [
+        [
+          {
+            "node": "Analysis Succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analysis Succeeded?": {
+      "main": [
+        [
+          {
+            "node": "AI Grounded Summarizer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Final Report Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Grounded Summarizer": {
+      "main": [
+        [
+          {
+            "node": "Attach AI Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Grounded Summarizer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary JSON Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Grounded Summarizer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach AI Summary": {
+      "main": [
+        [
+          {
+            "node": "Final Report Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Report Generator": {
+      "main": [
+        [
+          {
+            "node": "Gemini Report Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Report Writer": {
+      "main": [
+        [
+          {
+            "node": "Finalize Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Writer Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gemini Report Writer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize Report": {
+      "main": [
+        [
+          {
+            "node": "Split Audit Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Audit Log": {
+      "main": [
+        [
+          {
+            "node": "Write Execution Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Execution Log": {
+      "main": [
+        [
+          {
+            "node": "From Webhook?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "From Webhook?": {
+      "main": [
+        [
+          {
+            "node": "Return Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Test Case": {
+      "main": [
+        [
+          {
+            "node": "Test Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Settings": {
+      "main": [
+        [
+          {
+            "node": "Synthetic Test Documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic Test Documents": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7ff215cc-005a-4e1a-b29c-909a84bfc5df",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8f589ab28e0a70465782e2fe90c5cf5526c7e3021c9ed49d09ce0310961ec0b9"
+  },
+  "nodeGroups": [
+    {
+      "id": "fa20e196-a0eb-4c89-95be-f376822b13e6",
+      "name": "Generate synthetic test input",
+      "nodeIds": [
+        "b0bb737b-3b48-46b3-befb-c3ef60879a48",
+        "4c1539da-29fa-4f58-9f3d-2156c0e67e46"
+      ],
+      "description": "Test mode only: picks case A, B, C or D and builds a clearly labelled synthetic document shaped like a real upload"
+    },
+    {
+      "id": "3d93fa3e-d07c-4b02-8ab6-fe45015a07ef",
+      "name": "Read uploaded document",
+      "nodeIds": [
+        "b256516c-0f2f-41e1-9057-cb1a2d5cf973",
+        "720f5d9a-128b-48c7-9d1d-18a390adc4c5",
+        "28596632-d6dc-41ee-a211-13818746d3f6",
+        "dcf15264-f0a2-48b1-b472-42ed8f255514",
+        "53b12d0d-83ed-4640-aa67-b42f16ee209a"
+      ],
+      "description": "Validates goal and options, extracts TXT/PDF text and metadata; unreadable or unsupported files skip to an error report"
+    },
+    {
+      "id": "3ca20732-37a1-4152-8357-b0069d6d8107",
+      "name": "Plan analysis tasks",
+      "nodeIds": [
+        "5b1798c2-7d48-4b09-a0af-e46b4792fd49",
+        "5401f0f5-7e8b-42de-a4f4-55494079a4ee",
+        "73870161-92f3-42b9-99cd-11e06fa12f29",
+        "23632d39-5299-4fbc-bca3-6c18f34f72eb"
+      ],
+      "description": "AI turns the goal into an ordered JSON task plan; a validator fixes unknown, missing or misordered steps"
+    },
+    {
+      "id": "7028aa53-5c1e-41a9-ae89-dfecb77ab14d",
+      "name": "Execute tasks with recovery",
+      "nodeIds": [
+        "8a7d88a0-efd6-4716-8f35-32d37aa98519",
+        "30157750-63a8-420c-b4ef-2c32ee708df5",
+        "b5112b5a-9836-4d00-a40a-61a52770c1bf",
+        "100f6809-a515-45e4-9972-32bcdadd9db9",
+        "0d3fce49-7cef-421a-9866-7bbf11702c9c"
+      ],
+      "description": "Runs each planned task in order, records status and timing, retries a failed tool once, stops safely on a second failure"
+    },
+    {
+      "id": "2da58f7e-3058-4c17-9234-4cdbe1dbf06d",
+      "name": "Report and log results",
+      "nodeIds": [
+        "9a754586-f33e-4c2c-ab34-9a7ce0564e0d",
+        "f0e699d0-0817-46a6-ab16-6bbe04c67369",
+        "ada735e5-7217-4ebb-a894-19328b4a5d6f",
+        "00072294-feff-4617-8dda-58c29b9f71ef",
+        "012860ba-3327-45e5-aab3-7cf0888b1eac",
+        "60b78b40-bdd4-4f58-9e68-f917f91064d7",
+        "596fd87a-3910-4924-acf6-e75273ac2f50",
+        "f7d65701-a015-477e-be47-d1b43b3aa0ec",
+        "c5b3c763-fa60-49e4-b607-ec759b04f1ff",
+        "34d92b60-5667-483a-8f11-b27d8788411e",
+        "ccc88eea-9dee-4921-92a9-c2f7854613f2",
+        "d442522b-b0d1-48bb-a2c0-bf3a7fed51f9",
+        "ccffa505-b14b-456f-9e94-7a517af42aea",
+        "4bf532dc-260b-4689-8345-5e4241bb59fa"
+      ],
+      "description": "Writes the JSON and Markdown report from verified facts, saves the audit trail, and answers webhook callers"
+    }
+  ],
+  "id": "65tMyvOwQ8GhBrLC",
+  "tags": []
+}
